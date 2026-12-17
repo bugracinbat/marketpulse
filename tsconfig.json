@@ -27,6 +27,7 @@
     "tests",
     "vite.config.ts",
     "playwright.config.ts",
-    "e2e"
+    "e2e",
+    ".storybook"
   ]
 }

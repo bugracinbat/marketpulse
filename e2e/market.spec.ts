@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 test.beforeEach(async ({page})=>{await page.goto('/');await expect(page.getByRole('heading',{name:'Market overview'})).toBeVisible();await expect(page.getByRole('table')).toBeVisible();});
 test('search, category filter, and keyboard shortcut',async({page})=>{
   await page.keyboard.press('/');await expect(page.getByRole('textbox',{name:'Search listings'})).toBeFocused();
@@ -27,4 +28,32 @@ test('event stream reconnects and resynchronizes via full snapshot',async({page}
   await expect(page.getByRole('status')).toContainText('Live connection');
   await page.context().setOffline(true);await expect(page.getByRole('status')).toContainText('Reconnecting',{timeout:8000});
   await page.context().setOffline(false);await expect(page.getByRole('status')).toContainText('Live connection',{timeout:12000});
+});
+
+test('large inventory virtualizes rows and provides paginated access',async({page})=>{
+  await page.getByLabel('Dataset').selectOption('large');
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount','1201');
+  const region=page.getByRole('region',{name:'Auction listings'});
+  const dataRows=region.locator('tbody tr[data-index]');
+  expect(await dataRows.count()).toBeLessThan(40);
+  await region.evaluate(el=>el.scrollTop=el.scrollHeight);
+  await expect.poll(async()=>Number(await dataRows.last().getAttribute('data-index'))).toBeGreaterThan(1180);
+  await page.getByLabel('Table view').selectOption('pages');
+  await expect(dataRows).toHaveCount(50);
+  await page.getByRole('button',{name:'Next page'}).click();
+  await expect(page.getByText('Page 2 of 24')).toBeVisible();
+  await expect(dataRows.first()).toHaveAttribute('data-index','50');
+  await page.getByRole('textbox',{name:'Search listings'}).fill('MP-2200');
+  await expect(dataRows).toHaveCount(1);
+});
+test('standard dashboard and large paginated table pass axe checks',async({page})=>{
+  const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(results.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
+  await page.getByLabel('Dataset').selectOption('large');
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount','1201');
+  const virtual=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(virtual.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
+  await page.getByLabel('Table view').selectOption('pages');
+  const large=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(large.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
 });
