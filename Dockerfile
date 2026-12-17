@@ -8,6 +8,7 @@ COPY shared ./shared
 COPY server ./server
 COPY remotes ./remotes
 COPY tests ./tests
+COPY scripts/benchmark-stats.ts ./scripts/benchmark-stats.ts
 COPY e2e ./e2e
 COPY .storybook ./.storybook
 RUN npm run build
