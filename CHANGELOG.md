@@ -1,0 +1,29 @@
+# Changelog
+
+Project milestones describe features implemented in the repository, not deployed production releases.
+
+## v0.4 milestone — Federated activity and documentation
+
+- Separate Vite Module Federation host and activity builds.
+- Versioned props contract, shared React singleton declarations, lazy module loading and a local fallback for remote failure.
+- Standalone activity preview with interactive expansion.
+- Separate output-size budgets and Playwright coverage for remote availability, fallback, interactions and preview.
+- Added architecture, API, local operations, microfrontend and verification documentation.
+
+## v0.3 milestone — Persistent auctions
+
+- PostgreSQL-backed transactions, idempotent request IDs and durable bid history.
+- Redis wake-up notification with database polling for catch-up.
+- Simulated bid form and optional Compose services.
+- Dedicated PostgreSQL/Redis CI integration job.
+
+## v0.2 milestone — Live frontend at scale
+
+- Versioned SSE patches and revision-gap recovery.
+- Virtualization for 1,200 listings and paginated accessibility alternative.
+- Storybook, axe, browser regressions and artifact size budgets.
+
+## v0.1 milestone — Original marketplace
+
+- Synthetic marketplace dashboard, search, filters, watchlist and metrics.
+- Basic Node HTTP API and simulated real-time activity.

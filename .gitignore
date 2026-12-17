@@ -5,3 +5,6 @@ test-results/
 .env*
 .DS_Store
 storybook-static/
+dist-activity/
+.__mf__temp/
+remotes/activity/.__mf__temp/

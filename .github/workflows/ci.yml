@@ -20,9 +20,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run check:docs
       - run: npm run test
       - run: npm run build
       - run: npm run check:budget
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marketpulse-host
+          path: dist/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marketpulse-activity-remote
+          path: dist-activity/
+          retention-days: 7
       - run: npm run build:storybook
       - run: npx playwright install chromium --with-deps
       - run: npm run test:e2e

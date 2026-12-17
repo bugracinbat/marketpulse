@@ -7,6 +7,7 @@ import { BidError, datasets, MemoryStore, parseBid } from './store.ts';
 import { PostgresStore } from './postgres.ts';
 import { connectFanout } from './fanout.ts';
 const root = resolve('dist');
+const activityRoot=resolve(process.env.ACTIVITY_DIST_DIR??'dist-activity');
 const types: Record<string, string> = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
 const databaseUrl=process.env.DATABASE_URL;
 if(process.env.REDIS_URL&&!databaseUrl)throw new Error('REDIS_URL requires DATABASE_URL.');
@@ -95,10 +96,13 @@ const server = createServer(async (req, res) => {
   }
   if (url.pathname.startsWith('/api/')) { res.writeHead(404).end(); return; }
   try {
-    const path = resolve(root, '.' + decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname));
-    if (!path.startsWith(root + sep)) { res.writeHead(403).end(); return; }
+    const remote=url.pathname.startsWith('/remotes/activity/');
+    const staticRoot=remote?activityRoot:root;
+    const pathname=remote?url.pathname.slice('/remotes/activity'.length):url.pathname;
+    const path = resolve(staticRoot, '.' + decodeURIComponent(pathname === '/' ? '/index.html' : pathname));
+    if (!path.startsWith(staticRoot + sep)) { res.writeHead(403).end(); return; }
     const body = await readFile(path);
-    res.writeHead(200, {'Content-Type':types[extname(path)] ?? 'application/octet-stream'}).end(body);
+    res.writeHead(200, {'Content-Type':types[extname(path)] ?? 'application/octet-stream',...(remote?{'Cache-Control':pathname.endsWith('/remoteEntry.js')?'no-cache':'public, max-age=3600'}:{})}).end(body);
   } catch { res.writeHead(404).end('Not found. Build the frontend with npm run build or run npm run dev.'); }
 });
 const port = Number(process.env.PORT ?? 4174);
