@@ -1,4 +1,26 @@
 services:
+  app:
+    profiles: [app]
+    build: .
+    init: true
+    environment:
+      HOST: 0.0.0.0
+      ALLOW_INSECURE_DEMO_BIND: "1"
+      AUTH_MODE: demo
+      SIMULATE_BIDS: "0"
+      DATABASE_URL: postgresql://marketpulse:marketpulse_dev@postgres:5432/marketpulse
+      REDIS_URL: redis://redis:6379
+    ports: ["127.0.0.1:4174:4174"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 15s
   postgres:
     image: postgres:16-alpine
     environment:

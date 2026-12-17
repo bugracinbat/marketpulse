@@ -1,0 +1,55 @@
+name: Deployment checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and start the complete stack
+        run: docker compose --profile app up --build --wait --wait-timeout 180
+      - name: Check runtime, database, and federation
+        run: |
+          curl --fail --silent http://127.0.0.1:4174/health/live | jq -e '.status == "ok"'
+          curl --fail --silent http://127.0.0.1:4174/health/ready | jq -e '.store == "postgres" and .redis == "ready"'
+          curl --fail --silent http://127.0.0.1:4174/api/snapshot | jq -e '.listings | length > 0'
+          curl --fail --silent http://127.0.0.1:4174/ > /dev/null
+          curl --fail --silent http://127.0.0.1:4174/remotes/activity/remoteEntry.js > /dev/null
+          test "$(docker compose --profile app exec -T app id -u)" != 0
+      - name: Verify fail-closed container defaults
+        run: |
+          image="$(docker compose --profile app images -q app | head -1)"
+          test -n "$image"
+          if docker run --rm "$image"; then
+            echo 'Unexpected unauthenticated external bind' >&2
+            exit 1
+          fi
+      - name: Diagnostics
+        if: failure()
+        run: docker compose --profile app logs --tail 100
+      - name: Destroy ephemeral CI stack
+        if: always()
+        run: docker compose --profile app down -v --remove-orphans
+  terraform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra/azure
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.12.2
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate

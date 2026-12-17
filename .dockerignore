@@ -1,0 +1,16 @@
+.git
+.github
+node_modules
+**/node_modules
+dist
+dist-activity
+**/.__mf__temp
+storybook-static
+playwright-report
+test-results
+.env*
+**/.env*
+infra
+docs
+*.md
+*.log

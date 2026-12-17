@@ -2,6 +2,13 @@
 
 Project milestones describe features implemented in the repository, not deployed production releases.
 
+## v0.6 milestone — Container delivery and Azure reference deployment
+
+- Multi-stage non-root runtime image, full local Compose profile and secure listener defaults.
+- Azure Terraform blueprint with managed identities, secret references, IP-restricted HTTPS ingress and health probes; external managed data services.
+- CI container smoke tests and credential-free Terraform validation; manual OIDC image publishing, digest-based rollout and rollback runbook.
+- No cloud deployment or provisioning performed.
+
 ## v0.5 milestone — Security and observability
 
 - Optional signed cookie sessions, server-enforced viewer/bidder/operator roles and sign-in/sign-out UI.

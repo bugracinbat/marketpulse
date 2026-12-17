@@ -6,7 +6,7 @@
 
 React · TypeScript · Module Federation · Node.js · PostgreSQL · Redis · OpenTelemetry · TanStack Query · Playwright
 
-[Quick start](#quick-start) · [Architecture](#system-architecture) · [Documentation](#documentation) · [Verification](#verification) · [Project history](CHANGELOG.md)
+[Quick start](#quick-start) · [Deployment](docs/deployment.md) · [Architecture](#system-architecture) · [Documentation](#documentation) · [Verification](#verification) · [Project history](CHANGELOG.md)
 
 ![MarketPulse marketplace dashboard with virtualized inventory and live simulated bids](docs/federated-dashboard.jpg)
 
@@ -149,3 +149,7 @@ CI additionally uploads separately downloadable host and remote artifacts and ch
 This is a **local engineering demonstration**, not a production-ready auction platform. Protected mode is a shared-role local demonstration—not production identity management. Default mode is unauthenticated; neither mode is intended for public exposure. There is no payment processing, public deployment or verified production-scale load profile.
 
 **Repository:** [bugracinbat/marketpulse](https://github.com/bugracinbat/marketpulse)
+
+## Container delivery and Azure deployment
+
+Run the complete local container stack with `docker compose --profile app up --build --wait`. The default native demo still needs no infrastructure. The Azure Terraform blueprint and manual OIDC image publishing workflow are documented in [the deployment guide](docs/deployment.md). This is an undeployed portfolio implementation; cloud resources and billing require a separate explicit decision.
