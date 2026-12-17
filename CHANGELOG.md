@@ -2,6 +2,13 @@
 
 Project milestones describe features implemented in the repository, not deployed production releases.
 
+## v0.8 milestone — Reliability and performance evidence
+
+- Bounded HTTP snapshot, bid contention, independent bid and SSE benchmark runner.
+- Machine-readable latency percentiles and status counts, explicit environment and workload metadata.
+- Dedicated CI dependency failure/recovery and gateway restart scenarios using disposable services.
+- Browser lab observations, desktop/mobile screenshots and documented candidate service objectives.
+
 ## v0.7 milestone — Personalized marketplace workspace
 
 - Versioned local saved views, compact or comfortable density, configurable secondary columns and native accessible controls.

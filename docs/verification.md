@@ -76,3 +76,7 @@ The example assumes those test services have already been provisioned. Do not po
 - Load-test concurrent bids, connection churn, and database contention against a reproducible workload.
 - Test Redis outages and recovery, database failure and remote version drift.
 - Manual keyboard/screen-reader and additional browser validation.
+
+## Reliability benchmark suite
+
+Run `npm run benchmark` for bounded synthetic HTTP, contention and SSE measurements. A dedicated CI job exercises persistent mode, Redis and PostgreSQL outages, and gateway restart against disposable services. The browser suite also captures lab observations and screenshots. See [reliability methodology](reliability.md) for sample counts, percentile definitions, safety boundaries and limitations. Timings are collected in workflow artifacts, not hardcoded into the test gate.

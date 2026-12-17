@@ -6,7 +6,7 @@
 
 React · TypeScript · Module Federation · Node.js · PostgreSQL · Redis · OpenTelemetry · TanStack Query · Playwright
 
-[Quick start](#quick-start) · [Deployment](docs/deployment.md) · [Frontend workspace](docs/frontend-workspace.md) · [Architecture](#system-architecture) · [Documentation](#documentation) · [Verification](#verification) · [Project history](CHANGELOG.md)
+[Quick start](#quick-start) · [Deployment](docs/deployment.md) · [Frontend workspace](docs/frontend-workspace.md) · [Reliability](docs/reliability.md) · [Architecture](#system-architecture) · [Documentation](#documentation) · [Verification](#verification) · [Project history](CHANGELOG.md)
 
 ![MarketPulse marketplace dashboard with virtualized inventory and live simulated bids](docs/federated-dashboard.jpg)
 
@@ -145,7 +145,8 @@ CI additionally uploads separately downloadable host and remote artifacts and ch
 - [x] Optional demo authentication, role authorization, rate limits, observability and health endpoints
 - [ ] Production identity provider, distributed revocation/rate limits, telemetry deployment and security review
 - [ ] Deployment pipeline and production-grade migration/retention strategy
-- [ ] Multi-browser, manual accessibility and reproducible load testing
+- [x] Bounded reproducible load and dependency recovery experiments
+- [ ] Multi-browser, manual accessibility and production-scale load/soak testing
 
 This is a **local engineering demonstration**, not a production-ready auction platform. Protected mode is a shared-role local demonstration—not production identity management. Default mode is unauthenticated; neither mode is intended for public exposure. There is no payment processing, public deployment or verified production-scale load profile.
 
@@ -158,3 +159,7 @@ Run the complete local container stack with `docker compose --profile app up --b
 ## Personalized workspace
 
 Customize row density and optional columns, save named filter/layout views locally, and distinguish pending bid intent from the confirmed auction price. See [frontend workspace architecture](docs/frontend-workspace.md).
+
+## Reliability experiments
+
+Run `npm run benchmark` for bounded HTTP, contention and SSE measurements. CI additionally exercises disposable PostgreSQL/Redis failures and recovery, records percentile/status summaries, and captures frontend lab metrics and screenshots. See [reliability methodology](docs/reliability.md). These synthetic results are not production SLAs.
