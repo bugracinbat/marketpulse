@@ -43,6 +43,6 @@ test('pending bid is distinct from confirmed state and disappears on rejection',
   }finally{release();}
   await expect(form.getByRole('status')).toContainText('Bid must exceed');
   await expect(page.locator('.pending-bid')).toHaveCount(0);
-  await expect(page.locator('.money')).toHaveText(price);
+  await expect(page.locator('.money')).toHaveText(price,{useInnerText:true});
   await expect(page.getByLabel('Dataset')).toBeEnabled();
 });
