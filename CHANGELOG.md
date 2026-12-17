@@ -2,6 +2,13 @@
 
 Project milestones describe features implemented in the repository, not deployed production releases.
 
+## v1.0.0 — Portfolio release preparation (Phase 9)
+
+- Reorganized README for a recruiter and engineering reviewer, with a concise walkthrough and documentation index.
+- Added a system-design case study, interview reviewer guide, release checklist and archived reference CI evidence.
+- Synchronized app/package version and lockfile metadata, without modifying dependency versions.
+- Added a manual, main-only draft release workflow gated on successful checks for the selected commit. No cloud deployment or automatic public release.
+
 ## v0.8 milestone — Reliability and performance evidence
 
 - Bounded HTTP snapshot, bid contention, independent bid and SSE benchmark runner.
