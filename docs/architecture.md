@@ -87,3 +87,13 @@ Status: implemented.
 Generate request IDs, structured request and audit logs, normalized route labels, duration histograms, bid outcome counters and a stream gauge. Readiness checks durable storage and reports optional Redis degradation separately. Measure SSE handshake rather than long-lived response completion. Manual OpenTelemetry spans cover HTTP and bid operations, with export only when an explicit OTLP receiver is configured. This keeps the default demo local and cost-free while testing real trace propagation.
 
 Trade-off: metrics reset per process; no deployed collector, dashboards or alerts. Manual instrumentation doesn't claim automatic database or Redis spans. See [observability](observability.md).
+
+## 012 — Device-local named views and pending bid intent
+
+Status: implemented.
+
+Version and bound saved workspace preferences separately from server data. Render optional table columns structurally and retain mandatory listing, watch, price and close controls; reset virtualizer state when density or columns change. Native disclosure and fieldset controls are preferred to a custom grid menu.
+
+Display speculative bid intent separately from confirmed prices. Only a validated HTTP response or ordered SSE patch can update the authoritative cache. If a request is rejected, remove pending state rather than restoring an old cache snapshot that could overwrite newer SSE updates. See [frontend workspace](frontend-workspace.md).
+
+Trade-off: device-local views are not account synced; only two secondary columns are configurable. A pending bid is immediately visible but is not treated as a confirmed financial event.

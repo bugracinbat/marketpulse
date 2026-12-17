@@ -2,6 +2,13 @@
 
 Project milestones describe features implemented in the repository, not deployed production releases.
 
+## v0.7 milestone — Personalized marketplace workspace
+
+- Versioned local saved views, compact or comfortable density, configurable secondary columns and native accessible controls.
+- Typed button primitive, incremental design tokens and Storybook examples.
+- Pending bid intent separate from authoritative state, with validated committed-response reconciliation.
+- Expanded unit and browser regression coverage and frontend architecture documentation.
+
 ## v0.6 milestone — Container delivery and Azure reference deployment
 
 - Multi-stage non-root runtime image, full local Compose profile and secure listener defaults.

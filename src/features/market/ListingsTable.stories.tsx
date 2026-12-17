@@ -8,3 +8,6 @@ type Story=StoryObj<typeof meta>;
 export const Standard:Story={};
 export const LargeInventory:Story={args:{listings:large.listings,total:large.listings.length}};
 export const Empty:Story={args:{listings:[],watchedOnly:true}};
+
+export const Compact:Story={args:{preferences:{density:'compact',columns:['category']}}};
+export const PendingBid:Story={args:{pendingBid:{id:small.listings[0].id,amount:small.listings[0].price+50}}};

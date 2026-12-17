@@ -6,7 +6,7 @@
 
 React · TypeScript · Module Federation · Node.js · PostgreSQL · Redis · OpenTelemetry · TanStack Query · Playwright
 
-[Quick start](#quick-start) · [Deployment](docs/deployment.md) · [Architecture](#system-architecture) · [Documentation](#documentation) · [Verification](#verification) · [Project history](CHANGELOG.md)
+[Quick start](#quick-start) · [Deployment](docs/deployment.md) · [Frontend workspace](docs/frontend-workspace.md) · [Architecture](#system-architecture) · [Documentation](#documentation) · [Verification](#verification) · [Project history](CHANGELOG.md)
 
 ![MarketPulse marketplace dashboard with virtualized inventory and live simulated bids](docs/federated-dashboard.jpg)
 
@@ -113,6 +113,7 @@ See [system design](docs/system-design.md) and [microfrontend design](docs/micro
 | [Observability](docs/observability.md) | Health checks, metrics, traces, correlated audit logs and incident runbook |
 | [Testing & performance](docs/verification.md) | Test matrix, reproducible measurements, bundle budgets and known coverage gaps |
 | [Architecture decisions](docs/architecture.md) | Decision records and alternative approaches |
+| [Frontend workspace](docs/frontend-workspace.md) | Saved views, table preferences, UI primitives and bid reconciliation |
 | [Project history](CHANGELOG.md) | Feature milestones and documentation updates |
 | [Contributing](CONTRIBUTING.md) | Change checklist, development conventions and PR expectations |
 
@@ -153,3 +154,7 @@ This is a **local engineering demonstration**, not a production-ready auction pl
 ## Container delivery and Azure deployment
 
 Run the complete local container stack with `docker compose --profile app up --build --wait`. The default native demo still needs no infrastructure. The Azure Terraform blueprint and manual OIDC image publishing workflow are documented in [the deployment guide](docs/deployment.md). This is an undeployed portfolio implementation; cloud resources and billing require a separate explicit decision.
+
+## Personalized workspace
+
+Customize row density and optional columns, save named filter/layout views locally, and distinguish pending bid intent from the confirmed auction price. See [frontend workspace architecture](docs/frontend-workspace.md).
