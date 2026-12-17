@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "mode": "memory",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "release": "7.0.0-1020-azure",
+    "logicalCpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz"
+  },
+  "workload": {
+    "snapshotRequestsPerDataset": 60,
+    "snapshotConcurrency": 6,
+    "contenders": 12,
+    "independentBids": 12,
+    "subscribers": 8,
+    "faults": false
+  },
+  "results": {
+    "snapshot-standard": {
+      "samples": 60,
+      "p50Ms": 5.12,
+      "p95Ms": 14.37,
+      "p99Ms": 19.79,
+      "maxMs": 19.79,
+      "elapsedMs": 63.36,
+      "operationsPerSecond": 947.02,
+      "statuses": {
+        "200": 60
+      }
+    },
+    "snapshot-large": {
+      "samples": 60,
+      "p50Ms": 12.71,
+      "p95Ms": 28.68,
+      "p99Ms": 29.57,
+      "maxMs": 29.57,
+      "elapsedMs": 156.15,
+      "operationsPerSecond": 384.24,
+      "statuses": {
+        "200": 60
+      }
+    },
+    "same-price-contention": {
+      "samples": 12,
+      "p50Ms": 15.57,
+      "p95Ms": 16.77,
+      "p99Ms": 16.77,
+      "maxMs": 16.77,
+      "elapsedMs": 18.96,
+      "operationsPerSecond": 632.9,
+      "statuses": {
+        "201": 1,
+        "409": 11
+      }
+    },
+    "distinct-listing-bids": {
+      "samples": 12,
+      "p50Ms": 3.63,
+      "p95Ms": 5.67,
+      "p99Ms": 5.67,
+      "maxMs": 5.67,
+      "elapsedMs": 8.96,
+      "operationsPerSecond": 1338.62,
+      "statuses": {
+        "201": 12
+      }
+    },
+    "sse-initial-snapshot": {
+      "samples": 8,
+      "p50Ms": 2.89,
+      "p95Ms": 3.59,
+      "p99Ms": 3.59,
+      "maxMs": 3.59,
+      "elapsedMs": 4.82,
+      "operationsPerSecond": 1660.15,
+      "statuses": {
+        "200": 8
+      }
+    },
+    "sse-bid-observed": {
+      "samples": 8,
+      "p50Ms": 1.71,
+      "p95Ms": 1.93,
+      "p99Ms": 1.93,
+      "maxMs": 1.93,
+      "elapsedMs": 1.93,
+      "operationsPerSecond": 4145.81,
+      "statuses": {
+        "200": 8
+      }
+    }
+  },
+  "checks": [
+    "120 snapshots: shape, status and listing counts",
+    "One winner, eleven conflicts, idempotent replay and one committed increment",
+    "Twelve independent commits under bounded concurrency",
+    "Eight subscribers observe committed patch; reconnect obtains current snapshot"
+  ]
+}

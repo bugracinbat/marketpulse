@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "mode": "postgres",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "release": "7.0.0-1020-azure",
+    "logicalCpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz"
+  },
+  "workload": {
+    "snapshotRequestsPerDataset": 60,
+    "snapshotConcurrency": 6,
+    "contenders": 12,
+    "independentBids": 12,
+    "subscribers": 8,
+    "faults": true
+  },
+  "results": {
+    "snapshot-standard": {
+      "samples": 60,
+      "p50Ms": 7.89,
+      "p95Ms": 33.3,
+      "p99Ms": 36.03,
+      "maxMs": 36.03,
+      "elapsedMs": 100.87,
+      "operationsPerSecond": 594.82,
+      "statuses": {
+        "200": 60
+      }
+    },
+    "snapshot-large": {
+      "samples": 60,
+      "p50Ms": 31.3,
+      "p95Ms": 46.42,
+      "p99Ms": 59.83,
+      "maxMs": 59.83,
+      "elapsedMs": 335.96,
+      "operationsPerSecond": 178.59,
+      "statuses": {
+        "200": 60
+      }
+    },
+    "same-price-contention": {
+      "samples": 12,
+      "p50Ms": 30.6,
+      "p95Ms": 38.18,
+      "p99Ms": 38.18,
+      "maxMs": 38.18,
+      "elapsedMs": 41.04,
+      "operationsPerSecond": 292.43,
+      "statuses": {
+        "201": 1,
+        "409": 11
+      }
+    },
+    "distinct-listing-bids": {
+      "samples": 12,
+      "p50Ms": 16.49,
+      "p95Ms": 25.66,
+      "p99Ms": 25.66,
+      "maxMs": 25.66,
+      "elapsedMs": 42.41,
+      "operationsPerSecond": 282.97,
+      "statuses": {
+        "201": 12
+      }
+    },
+    "sse-initial-snapshot": {
+      "samples": 8,
+      "p50Ms": 34.67,
+      "p95Ms": 38.36,
+      "p99Ms": 38.36,
+      "maxMs": 38.36,
+      "elapsedMs": 40.42,
+      "operationsPerSecond": 197.91,
+      "statuses": {
+        "200": 8
+      }
+    },
+    "sse-bid-observed": {
+      "samples": 8,
+      "p50Ms": 5.94,
+      "p95Ms": 6.11,
+      "p99Ms": 6.11,
+      "maxMs": 6.11,
+      "elapsedMs": 6.12,
+      "operationsPerSecond": 1308.06,
+      "statuses": {
+        "200": 8
+      }
+    },
+    "redis-outage-poll-delivery": {
+      "samples": 1,
+      "p50Ms": 531.84,
+      "p95Ms": 531.84,
+      "p99Ms": 531.84,
+      "maxMs": 531.84,
+      "elapsedMs": 531.85,
+      "operationsPerSecond": 1.88,
+      "statuses": {
+        "200": 1
+      }
+    }
+  },
+  "checks": [
+    "120 snapshots: shape, status and listing counts",
+    "One winner, eleven conflicts, idempotent replay and one committed increment",
+    "Twelve independent commits under bounded concurrency",
+    "Eight subscribers observe committed patch; reconnect obtains current snapshot",
+    "Redis outage: readiness degraded, cross-gateway database polling delivers bid, Redis recovers",
+    "PostgreSQL outage: readiness and snapshot fail closed; liveness survives; recovery succeeds",
+    "Gateway restart preserves committed data and bid idempotency"
+  ]
+}

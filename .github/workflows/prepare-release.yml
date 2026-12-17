@@ -1,0 +1,52 @@
+name: Prepare portfolio release
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Type DRAFT 1.0.0 to prepare the draft release on main"
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: marketpulse-draft-release
+  cancel-in-progress: false
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'DRAFT 1.0.0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check release version
+        run: |
+          test "$(node -p "require('./package.json').version")" = 1.0.0
+          test "$(node -p "require('./package-lock.json').version")" = 1.0.0
+          test "$(node -p "require('./package-lock.json').packages[''].version")" = 1.0.0
+      - name: Require green push workflows for this exact main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for workflow in ci.yml deployment-checks.yml reliability.yml; do
+            green="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$GITHUB_SHA&event=push&per_page=20" --jq '.workflow_runs | any(.conclusion == "success")')"
+            test "$green" = true || { echo "Missing successful $workflow push run for $GITHUB_SHA"; exit 1; }
+          done
+      - name: Prepare a draft (do not publish)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already exists; review it instead.' >&2
+            exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0" >/dev/null 2>&1; then
+            echo 'Tag already exists; refusing to retarget it.' >&2
+            exit 1
+          fi
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "MarketPulse v1.0.0 — Portfolio milestone" --notes-file docs/release-v1.0.0.md

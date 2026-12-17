@@ -1,37 +1,41 @@
 # MarketPulse
 
-**A real-time auction operations console exploring frontend architecture, distributed event delivery and resilient full-stack workflows.**
+**A real-time auction operations console — built to demonstrate senior frontend architecture, transactional full-stack workflows, and resilient event delivery.**
 
 [![CI](https://github.com/bugracinbat/marketpulse/actions/workflows/ci.yml/badge.svg)](https://github.com/bugracinbat/marketpulse/actions/workflows/ci.yml)
+[![Reliability](https://github.com/bugracinbat/marketpulse/actions/workflows/reliability.yml/badge.svg)](https://github.com/bugracinbat/marketpulse/actions/workflows/reliability.yml)
+[![Deployment checks](https://github.com/bugracinbat/marketpulse/actions/workflows/deployment-checks.yml/badge.svg)](https://github.com/bugracinbat/marketpulse/actions/workflows/deployment-checks.yml)
 
-React · TypeScript · Module Federation · Node.js · PostgreSQL · Redis · OpenTelemetry · TanStack Query · Playwright
+[Quick start](#quick-start) · [Engineering highlights](#engineering-highlights) · [Architecture](#system-architecture) · [Measured evidence](#measured-evidence) · [Documentation](#documentation) · [Engineering case study](docs/case-study.md)
 
-[Quick start](#quick-start) · [Deployment](docs/deployment.md) · [Frontend workspace](docs/frontend-workspace.md) · [Reliability](docs/reliability.md) · [Architecture](#system-architecture) · [Documentation](#documentation) · [Verification](#verification) · [Project history](CHANGELOG.md)
+![MarketPulse desktop dashboard showing the 1,200-listing virtual table, market metrics and activity panel](docs/evidence/desktop.png)
 
-![MarketPulse marketplace dashboard with virtualized inventory and live simulated bids](docs/federated-dashboard.jpg)
-
-*v0.4 dashboard capture: 1,200 synthetic listings, watched inventory and the live activity remote populated by real simulated bid mutations.*
+*Actual Chromium CI capture from the reliability milestone (synthetic data, updates paused for demonstration). [Mobile capture](docs/evidence/mobile.png) · [Evidence provenance](docs/evidence.md).*
 
 ## What is MarketPulse?
 
-MarketPulse is an original engineering portfolio project that models a marketplace operator's workflow: monitor auctions, find and watch inventory, submit synthetic bids and follow live activity. It is intentionally more than a static UI: the browser connects to a real Node.js API, versioned SSE messages keep data synchronized, and an optional database-backed implementation commits bids transactionally.
+MarketPulse models an auction operator's workflow: monitor a changing inventory, search and watch listings, personalize the workspace, submit simulated bids and follow live activity. This is a functional engineering portfolio, not a static mockup. The browser communicates with a Node HTTP API, processes versioned SSE messages and optionally persists transactions in PostgreSQL.
 
-The repository is a practical demonstration of architectural decisions and their costs, not a claim of running production infrastructure. All inventory and amounts are synthetic. No employer code, customer records, payments or real auctions are involved.
+All listings, prices, sellers and transactions are synthetic. No employer code, customer records or real payments are involved. The project is an AI-assisted portfolio collaboration, designed to be run, inspected and explained independently. No deployed production system or service-level guarantee is claimed.
 
-| Capability | Implementation |
+## Engineering highlights
+
+| Challenge | Design decision |
 | --- | --- |
-| Real-time marketplace | Full snapshot + versioned SSE patches; reconnect and revision-gap recovery |
-| Large inventory | 24-item dataset and deterministic 1,200-item stress fixture; virtual table and accessible paged alternative |
-| Bid submission | Validated whole-dollar amount, idempotent request ID and transactional updates |
-| Durable backend | PostgreSQL stores inventory, dataset revision and bid history; Redis accelerates gateway notifications |
-| Microfrontend | Activity remote independently built and loaded by the Vite host using Module Federation; shared React singletons and local failure fallback |
-| Protected demo | Opt-in signed cookie sessions, viewer/bidder/operator authorization, origin checks and request limits |
-| Observability | Request correlation, audit logs, role-attributed durable bid events, health probes, metrics and opt-in OTLP traces |
-| Quality | Strict TypeScript, unit/integration tests, Playwright, axe, Storybook, bundle budgets and dependency audit |
+| Large, dynamic datasets | Virtualize the native table with a separate paginated accessibility path; support named saved views and compact layouts |
+| Live server state | One TanStack Query cache with versioned patches, stale-event filtering and gap recovery |
+| Concurrent bid correctness | Transactional PostgreSQL writes with row locking, idempotency and durable events |
+| Independent frontend delivery | Vite Module Federation activity remote, shared React runtime, timeout and local fallback |
+| Dependency degradation | Redis accelerates notification; database polling remains the durable recovery path |
+| Secure demo | Optional signed HttpOnly cookies, role authorization, origin checks, rate limits and health probes |
+| Delivery and operations | Multi-stage non-root Docker image, Terraform Azure blueprint, OIDC publishing and structured telemetry |
+| Regression prevention | Strict TypeScript, Storybook, Playwright/axe, artifact size gates, dependency audits and fault-injection CI |
+
+**Stack:** React · TypeScript · Vite · Module Federation · TanStack Query / Virtual · Node.js · PostgreSQL · Redis · OpenTelemetry · Docker · Terraform · Playwright · Storybook
 
 ## Quick start
 
-Node.js **24+** and npm are required. No database, account, API key or paid service is required for the default demo.
+Requires **Node.js 24+** and npm. No database, account, API key or paid service is required.
 
 ```bash
 git clone https://github.com/bugracinbat/marketpulse.git
@@ -40,82 +44,99 @@ npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173**. The command builds the activity remote first, then starts Vite and the Node API on port 4174. For a production-style local build:
+Open **http://127.0.0.1:5173**. The dev command builds the activity remote first, then starts Vite and the Node API. For a production-style local build:
 
 ```bash
 npm run build
 npm start
 ```
 
-Open **http://127.0.0.1:4174**. Explore the [isolated activity preview](http://127.0.0.1:4174/remotes/activity/) (after starting the application), or run `npm run storybook` at port 6006.
+Open **http://127.0.0.1:4174**. The activity feature also has an [isolated preview](http://127.0.0.1:4174/remotes/activity/) when the gateway is running. Run `npm run storybook` for the component catalog (port 6006).
 
-### Try a workflow
+### Five-minute reviewer walkthrough
 
-1. Search for a listing and add it to the watchlist.
-2. Switch the dataset to **Stress demo · 1,200**. Compare virtual scrolling and the paged table.
-3. Place a simulated bid above the current value. Watch the activity panel update.
-4. Pause and resume the live stream.
-5. Disable the remote's network request in browser developer tools and reload. The host offers a lightweight local activity feed while the marketplace remains usable.
+1. Watch a listing, open the Watchlist, then return to Marketplace.
+2. Choose **Stress demo · 1,200**; compare virtual scrolling and paged navigation.
+3. Open **Customize table and saved views**, change density and columns, and save a named view. Reload and apply the view.
+4. Place a simulated bid above the current price; inspect pending vs confirmed state and the activity panel.
+5. Pause/resume live updates. Block the remote asset request in developer tools, reload, and verify the host falls back to a local activity feed.
 
-### Optional persistent mode
+See the [reviewer guide](docs/reviewer-guide.md) for the exact commands, architecture discussion and limits.
 
-Docker with Compose is required only for this mode.
+### Optional persistent or protected mode
+
+Run the full local container stack with:
 
 ```bash
-docker compose up -d --wait
-DATABASE_URL=postgresql://marketpulse:marketpulse_dev@127.0.0.1:5432/marketpulse \\
-REDIS_URL=redis://127.0.0.1:6379 npm run dev
+docker compose --profile app up --build --wait
 ```
 
-The local PostgreSQL 16 and Redis 7 containers bind to loopback. Seed data persists across API restarts. The simulator is off by default when using PostgreSQL; manually submit bids or set `SIMULATE_BIDS=1`. The password is intentionally a local development placeholder, not a production secret. See the [development guide](docs/development.md) for configuration and recovery.
+Open http://127.0.0.1:4174. PostgreSQL and Redis run in local containers; the app uses synthetic data and its loopback-published development configuration. Stop with `docker compose --profile app down`. The database volume persists unless you intentionally add `-v`. See the [development guide](docs/development.md) and [deployment guide](docs/deployment.md).
 
-### Optional protected mode
-
-The default remains a no-account local demo. To enable role-based sign-in, generate local session and role secrets using the [security setup guide](docs/security.md#running-protected-mode). The protected API verifies a signed HttpOnly session cookie and checks role permissions on the server. Health and metrics endpoints and optional OpenTelemetry export are documented in the [observability guide](docs/observability.md).
+For signed role sessions, follow [protected-mode setup](docs/security.md#running-protected-mode). This is a shared-role demonstration, not individual identity management. Do not expose the unauthenticated mode publicly.
 
 ## System architecture
 
 ```mermaid
 flowchart LR
     subgraph Browser
-        H["React host · filters, watchlist, bidding"]
-        Q["TanStack Query · single market cache"]
-        A["Activity remote · presentation and UI state"]
+        H["React host · UI and workspace"]
+        Q["TanStack Query · authoritative cache"]
+        A["Federated activity remote"]
         F["Local fallback"]
         H --> Q
-        H -->|"typed props"| A
+        H -->|"versioned props"| A
         H -. "remote failure" .-> F
     end
-    S["Independent activity assets · remoteEntry.js"]
-    S -->|"runtime module"| H
-    Q <-->|"snapshot + SSE patches"| N["Node HTTP API"]
-    H -->|"POST /api/bids"| N
-    N --> M["Memory store (default)"]
+    S["Independent remote artifact"] -->|"runtime module"| H
+    N["Node gateway · auth and telemetry"] -->|"snapshot + SSE"| Q
+    H -->|"idempotent POST bid"| N
+    N --> M["Memory store · default"]
     N --> P[("PostgreSQL · optional")]
     N <-->|"wake-up"| R[("Redis · optional")]
-    P --> G["Other gateway · durable catch-up"]
+    P --> G["Second gateway · durable polling"]
     R -.-> G
 ```
 
-The shell owns the server-state cache and SSE connection. The activity remote receives a versioned TypeScript props contract; it does not establish its own API connection or import the shell's state. A failed remote does not take the rest of the marketplace offline. PostgreSQL, when configured, is the source of truth; Redis is notification infrastructure, not a durable queue.
+The shell owns server state, the SSE connection and device-local preferences. The remote owns presentation state and accepts typed props; it does not fetch its own market data. PostgreSQL is authoritative in persistent mode. Redis is optional acceleration, not a source of truth.
 
-See [system design](docs/system-design.md) and [microfrontend design](docs/microfrontends.md) for the complete diagrams and failure model.
+[System design](docs/system-design.md) · [Microfrontend contract](docs/microfrontends.md) · [Decision records](docs/architecture.md)
+
+## Measured evidence
+
+The numbers below come from bounded synthetic experiments, **not production traffic**. The raw reference recordings and CI provenance are archived in [evidence](docs/evidence.md).
+
+| Experiment | Observed result |
+| --- | --- |
+| Full snapshot vs one bid patch | 194,721 vs 307 uncompressed JSON bytes (99.84% reduction) |
+| 1,200-record inventory | 14 data rows mounted in the recorded Chromium viewport |
+| Same-price contention | Exactly 1 accepted bid, 11 expected conflicts, replay returns original commit |
+| Cross-gateway delivery | 8 of 8 SSE subscribers received the committed update |
+| Dependency failures | Redis polling fallback and PostgreSQL readiness/recovery verified |
+| Host JS / CSS artifacts | 140.74 / 3.85 KiB gzip at Phase 8; budgets 145 / 15 KiB |
+
+Run `npm run benchmark` for the bounded loopback tests. CI records latency percentiles, status counts, environment metadata and browser evidence. See [reliability methodology](docs/reliability.md).
 
 ## Documentation
 
-| Guide | What's inside |
+| Guide | What it covers |
 | --- | --- |
-| [System design](docs/system-design.md) | Component boundaries, data model, transaction sequence, event recovery, trade-offs |
-| [Microfrontends](docs/microfrontends.md) | Host/remote contracts, shared dependencies, separate build and release procedure, fallback |
-| [API reference](docs/api.md) | Routes, payloads, status codes, bid idempotency, SSE frames and examples |
-| [Development & operations](docs/development.md) | Local commands, environment variables, Docker, troubleshooting and reset |
-| [Security model](docs/security.md) | Role permissions, signed sessions, threat assessment, residual risks and local setup |
-| [Observability](docs/observability.md) | Health checks, metrics, traces, correlated audit logs and incident runbook |
-| [Testing & performance](docs/verification.md) | Test matrix, reproducible measurements, bundle budgets and known coverage gaps |
-| [Architecture decisions](docs/architecture.md) | Decision records and alternative approaches |
-| [Frontend workspace](docs/frontend-workspace.md) | Saved views, table preferences, UI primitives and bid reconciliation |
-| [Project history](CHANGELOG.md) | Feature milestones and documentation updates |
-| [Contributing](CONTRIBUTING.md) | Change checklist, development conventions and PR expectations |
+| [Engineering case study](docs/case-study.md) | Problem, design decisions, quantified evidence and limitations |
+| [Reviewer guide](docs/reviewer-guide.md) | Demo script and technical interview prompts |
+| [Evidence archive](docs/evidence.md) | Raw reports, screenshots and provenance |
+| [System design](docs/system-design.md) | Boundaries, data model, transactions and event recovery |
+| [Microfrontends](docs/microfrontends.md) | Independent build, contract, runtime loading and fallback |
+| [API reference](docs/api.md) | Routes, payloads, status codes, idempotency and SSE |
+| [Frontend workspace](docs/frontend-workspace.md) | Preferences, table behavior and bid reconciliation |
+| [Development](docs/development.md) | Commands, environment variables and troubleshooting |
+| [Deployment](docs/deployment.md) | Docker, Azure Terraform blueprint, OIDC, costs and rollback |
+| [Security](docs/security.md) | Threat model, permissions, credentials and residual risks |
+| [Observability](docs/observability.md) | Metrics, health, trace correlation and runbook |
+| [Testing and performance](docs/verification.md) | Tests, budgets and coverage gaps |
+| [Reliability](docs/reliability.md) | Workload methodology, recovery and candidate objectives |
+| [Architecture decisions](docs/architecture.md) | Alternatives and conscious trade-offs |
+| [Release notes](docs/release-v1.0.0.md) | Portfolio release scope and release checklist |
+| [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) | Milestone history and development conventions |
 
 ## Verification
 
@@ -130,36 +151,17 @@ npm run build:storybook
 npx playwright install chromium
 npm run test:e2e
 npm audit --audit-level high
+npm run benchmark
 ```
 
-CI additionally uploads separately downloadable host and remote artifacts and checks local documentation links. CI runs the default validation and vulnerability audit separately from actual PostgreSQL and Redis integration tests. Infra-specific tests are skipped locally unless their test URLs are provided.
-
-**Measured payload experiment:** for a deterministic 1,200-listing fixture, one complete JSON snapshot was **194,721 bytes**, versus **307 bytes** for one bid patch — **99.84% fewer uncompressed payload bytes**. This is not a production throughput or latency claim. See [verification methodology](docs/verification.md).
+CI also builds the Docker image, validates Terraform without credentials, and runs persistent integration and fault-recovery tests against disposable PostgreSQL/Redis services. Tests that require dedicated services skip when their test URLs are absent. [Verification details](docs/verification.md).
 
 ## Scope and roadmap
 
-- [x] React dashboard, filtering, watchlist and SSE
-- [x] Virtualized and paged inventory, versioned patches, quality gates
-- [x] PostgreSQL transactions, idempotency, Redis notification and cross-gateway recovery
-- [x] Separately built federated activity feature and fallback
-- [x] Optional demo authentication, role authorization, rate limits, observability and health endpoints
-- [ ] Production identity provider, distributed revocation/rate limits, telemetry deployment and security review
-- [ ] Deployment pipeline and production-grade migration/retention strategy
-- [x] Bounded reproducible load and dependency recovery experiments
-- [ ] Multi-browser, manual accessibility and production-scale load/soak testing
+The nine initial portfolio milestones are represented in [the changelog](CHANGELOG.md): application, browser performance, persistence, federation, security/observability, deployment blueprint, workspace, reliability and presentation. Version 1.0 marks the portfolio milestone, not a production launch.
 
-This is a **local engineering demonstration**, not a production-ready auction platform. Protected mode is a shared-role local demonstration—not production identity management. Default mode is unauthenticated; neither mode is intended for public exposure. There is no payment processing, public deployment or verified production-scale load profile.
+- Implemented: default local demo, independent remote, durable optional backend, protected demo, container delivery, Azure infrastructure blueprint, personalized workspace and bounded recovery experiments.
+- Not implemented: production identity provider, distributed rate limits/revocation, full database migration/retention, field Core Web Vitals, visual regression baseline, multi-browser/manual accessibility certification, production load/soak and deployed SLOs.
+- Hosted demo: no cloud resources have been provisioned; [deployment options and prerequisites](docs/deployment.md) require a separate decision before spending or exposing the application.
 
 **Repository:** [bugracinbat/marketpulse](https://github.com/bugracinbat/marketpulse)
-
-## Container delivery and Azure deployment
-
-Run the complete local container stack with `docker compose --profile app up --build --wait`. The default native demo still needs no infrastructure. The Azure Terraform blueprint and manual OIDC image publishing workflow are documented in [the deployment guide](docs/deployment.md). This is an undeployed portfolio implementation; cloud resources and billing require a separate explicit decision.
-
-## Personalized workspace
-
-Customize row density and optional columns, save named filter/layout views locally, and distinguish pending bid intent from the confirmed auction price. See [frontend workspace architecture](docs/frontend-workspace.md).
-
-## Reliability experiments
-
-Run `npm run benchmark` for bounded HTTP, contention and SSE measurements. CI additionally exercises disposable PostgreSQL/Redis failures and recovery, records percentile/status summaries, and captures frontend lab metrics and screenshots. See [reliability methodology](docs/reliability.md). These synthetic results are not production SLAs.

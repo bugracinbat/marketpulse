@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "environment": "Playwright Chromium, local synthetic demo",
+  "initial": {
+    "navigationMs": 20.29999999998836,
+    "domContentLoadedMs": 19.10000000000582,
+    "observedLcpMs": 128,
+    "observedLayoutShiftSum": 0.011917007684707642
+  },
+  "largeDatasetRowsRendered": 14,
+  "filterActionAndAssertionMs": 53.780689999999595,
+  "mobileNoHorizontalPageOverflow": true,
+  "limitations": "Partial lab observation only; no field CWV, INP, visual diff or Lighthouse score."
+}
