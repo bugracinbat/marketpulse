@@ -8,3 +8,10 @@ storybook-static/
 dist-activity/
 .__mf__temp/
 remotes/activity/.__mf__temp/
+
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+crash.log

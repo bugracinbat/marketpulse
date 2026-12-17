@@ -11,7 +11,13 @@ import { beginRequest, closeTelemetry, countBid, log, renderMetrics, tracer } fr
 const root = resolve('dist');
 const activityRoot=resolve(process.env.ACTIVITY_DIST_DIR??'dist-activity');
 const types: Record<string, string> = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
+const port = Number(process.env.PORT ?? 4174);
+const host = process.env.HOST ?? '127.0.0.1';
+if(!Number.isInteger(port)||port<1||port>65535)throw new Error('PORT must be an integer from 1 to 65535.');
+if(!['127.0.0.1','0.0.0.0'].includes(host))throw new Error('HOST must be 127.0.0.1 or 0.0.0.0.');
 const security=securityConfig();
+if(host==='0.0.0.0'&&!security.required&&process.env.ALLOW_INSECURE_DEMO_BIND!=='1')throw new Error('Non-loopback demo binding requires explicit ALLOW_INSECURE_DEMO_BIND=1.');
+if(host==='0.0.0.0'&&security.required&&!process.env.AUTH_ORIGIN)throw new Error('Non-loopback protected binding requires AUTH_ORIGIN.');
 const limiter=new RateLimiter();
 const remoteOrigin=process.env.ACTIVITY_TRUSTED_ORIGIN;
 if(remoteOrigin){const parsed=new URL(remoteOrigin);if(parsed.origin!==remoteOrigin||parsed.protocol!=='https:')throw new Error('ACTIVITY_TRUSTED_ORIGIN must be an exact HTTPS origin.');}
@@ -167,7 +173,18 @@ const server = createServer({requestTimeout:10000,headersTimeout:5000,maxHeaderS
     }
   });
 });
-const port = Number(process.env.PORT ?? 4174);
-server.listen(port, '127.0.0.1', () => console.log('MarketPulse API: http://127.0.0.1:' + port));
-function shutdown() { clearInterval(timer);clearInterval(poll);clearInterval(heartbeat);fanout?.close();for(const client of clients.keys())client.end();server.close(()=>{void Promise.allSettled([store.close(),closeTelemetry()]);}); }
+server.listen(port, host, () => console.log('MarketPulse API: http://' + host + ':' + port));
+let stopping=false;
+function shutdown() {
+  if(stopping)return;
+  stopping=true;
+  const deadline=setTimeout(()=>process.exit(1),10000);
+  deadline.unref();
+  clearInterval(timer);clearInterval(poll);clearInterval(heartbeat);
+  for(const client of clients.keys())client.end();
+  server.close(()=>{
+    fanout?.close();
+    void Promise.allSettled([store.close(),closeTelemetry()]).then(()=>clearTimeout(deadline));
+  });
+}
 process.on('SIGTERM', shutdown); process.on('SIGINT', shutdown);

@@ -1,0 +1,9 @@
+# Copy to portfolio.tfvars; never commit real subscription or operator identifiers.
+subscription_id        = "00000000-0000-0000-0000-000000000000"
+secret_admin_object_id = "00000000-0000-0000-0000-000000000000"
+name                   = "mpreplace123"
+location               = "eastus"
+# First apply only creates the foundation. This still incurs charges.
+image_digest           = null
+allowed_ipv4_cidrs     = []
+enable_redis           = false
