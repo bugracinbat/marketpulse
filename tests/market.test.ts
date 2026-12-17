@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { acceptSnapshot, applyBid, createSnapshot, isSnapshot, selectListings, type Filters } from '../shared/market.ts';
+import { acceptSnapshot, applyBid, applyBidPatch, createBidPatch, isBidPatch, createSnapshot, isSnapshot, selectListings, type Filters } from '../shared/market.ts';
 const base = {search:'',category:'All categories',watchedOnly:false,sort:'activity'} satisfies Filters;
 const seed = createSnapshot(1000);
 test('seed has unique IDs and valid four-category inventory',()=>{assert.equal(seed.listings.length,24);assert.equal(new Set(seed.listings.map(x=>x.id)).size,24);assert.equal(new Set(seed.listings.map(x=>x.category)).size,4);assert.ok(isSnapshot(seed));});
@@ -11,3 +11,8 @@ test('price and closing sorts do not mutate the original inventory',()=>{const i
 test('stale and duplicate snapshots cannot overwrite newer revisions',()=>{const newer=applyBid(seed,seed.listings[0].id,10,2000);assert.equal(acceptSnapshot(newer,seed),newer);assert.equal(acceptSnapshot(newer,newer),newer);assert.equal(acceptSnapshot(seed,newer),newer);});
 test('event history is bounded and revisions never repeat',()=>{let s=seed;for(let i=0;i<25;i++)s=applyBid(s,s.listings[0].id,1,2000);assert.equal(s.events.length,20);assert.equal(new Set(s.events.map(e=>e.id)).size,20);});
 test('malformed snapshots are rejected',()=>{assert.equal(isSnapshot(null),false);assert.equal(isSnapshot({revision:1,listings:[null],events:[]}),false);assert.equal(isSnapshot({...seed,events:[{id:1}]}),false);});
+
+test('large dataset has 1,200 unique listings and valid snapshot',()=>{const large=createSnapshot(1000,'large');assert.equal(large.listings.length,1200);assert.equal(new Set(large.listings.map(x=>x.id)).size,1200);assert.ok(isSnapshot(large));});
+test('bid patches reproduce the next snapshot and preserve unchanged object references',()=>{const next=applyBid(seed,seed.listings[0].id,20,2000);const patch=createBidPatch(seed,next);assert.ok(patch&&isBidPatch(patch));const result=applyBidPatch(seed,patch);assert.deepEqual(result,next);assert.equal(result?.listings[1],seed.listings[1]);assert.equal(applyBidPatch(next,patch),next);});
+test('missing revision gap and malformed patch are rejected',()=>{const next=applyBid(seed,seed.listings[0].id,20,2000);const newer=applyBid(next,next.listings[1].id,20,3000);const patch=createBidPatch(next,newer);assert.ok(patch);assert.equal(applyBidPatch(seed,patch),undefined);assert.equal(isBidPatch({...patch,event:{...patch.event,listingId:'missing'}}),false);assert.equal(isBidPatch({...patch,listing:null}),false);});
+test('large-stream bid patch is smaller than 1% of a full snapshot',()=>{const large=createSnapshot(1000,'large');const next=applyBid(large,large.listings[0].id,20,2000);const patch=createBidPatch(large,next);assert.ok(patch);const before=Buffer.byteLength(JSON.stringify(next)),after=Buffer.byteLength(JSON.stringify(patch));console.log('Measured full snapshot: '+before+' bytes; bid patch: '+after+' bytes');assert.ok(after/before<0.01);});

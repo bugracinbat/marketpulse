@@ -8,13 +8,15 @@ The application is currently read-only from the server's perspective. User watch
 
 Trade-off: SSE is not intended for bid submission. If authenticated, bidirectional workflows are added, use ordinary validated HTTP mutations and reassess WebSocket only when the transport requirements justify it.
 
-## 002 — Versioned full snapshots
+## 002 — Versioned snapshots and bid patches
 
-Status: implemented.
+Status: implemented; supersedes broadcast-full-snapshot design in v0.1.
 
-The small synthetic inventory is 24 listings. Each stream message contains a complete snapshot with a monotonically increasing revision. The client drops duplicate and stale revisions and validates incoming messages. Reconnection and pausing are simple because the next snapshot replaces missed state.
+On connection, the server sends a complete snapshot. Subsequent bid events carry the base revision, next revision, updated listing and event. The browser validates patches, ignores stale/duplicate updates and reconnects for a new snapshot on gaps or malformed data. Unchanged listing references are preserved so memoized rows need not render again.
 
-Trade-off: full snapshots scale poorly for large inventories; use sequence-numbered deltas with a bounded replay buffer and periodic snapshots after measuring network and memory costs. A multi-process deployment would need a durable revision source or explicit server epoch.
+A deterministic 1,200-listing test measured 194,721 bytes for the full JSON snapshot vs 307 bytes for one patch, before transport framing/compression. This is a fixture-level payload comparison, not production throughput or latency.
+
+Trade-off: a gap requires retransmitting the snapshot; a replay buffer and durable revision or explicit server epoch would be needed for multi-process deployments and high-volume streams.
 
 ## 003 — Separate server state from local UI state
 
@@ -33,3 +35,18 @@ A modular SPA and small Node HTTP service keep the initial system understandable
 ## 005 — Demo limits
 
 The API binds to loopback, uses an in-memory simulation, caps concurrent streams at 100, rejects non-GET requests, and applies basic response headers. It intentionally has no authentication, user bids, payments, real data, or external integrations. No security or performance certification is implied.
+
+
+## 006 — Virtualization with a paginated alternative
+
+Status: implemented.
+
+Use native table markup for 24-item views. When more than 50 listings match, window the rendered rows using TanStack Virtual by default. The table exposes logical row counts and row indices; users can choose a 50-row paged table instead. This alternative preserves straightforward sequential keyboard navigation and avoids reliance on how every assistive technology handles virtualized tables.
+
+Trade-off: live sorting can move a record while browsing, and virtualization does not remove the cost of fetching or sorting data. Server-side pagination, explicit sort-freeze behavior and more extensive accessibility testing are future work.
+
+## 007 — Component catalog and budget
+
+Status: implemented.
+
+Metric, connection status and listing table are reusable typed components with eight Storybook stories. The static catalog is built in CI along with axe WCAG 2/2.1 A/AA checks and production bundle budgets. Automated axe results cover only the tested states and cannot certify overall WCAG conformance; manual and additional browser testing remain necessary.
