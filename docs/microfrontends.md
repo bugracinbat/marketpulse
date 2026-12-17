@@ -66,7 +66,7 @@ npm run build:host
 
 Host files live in `dist/`; remote files live in `dist-activity/`. The Node service mounts the latter at `/remotes/activity/` and can be pointed at a replacement directory with `ACTIVITY_DIST_DIR`. The entry is served with `Cache-Control: no-cache`; dependent assets have a one-hour cache policy for this local demo. In a separately deployed setup, publish all remote assets together at the expected base path, retain old hashed chunks while clients may need them, and switch the routing target atomically. The host does not require a rebuild for compatible updates at its existing URL.
 
-A host build can also specify a deployment-specific entry using `VITE_ACTIVITY_REMOTE_URL`. Cross-origin delivery would require compatible routing/base paths, correct JavaScript MIME and CORS settings, and explicit security review. No external CDN deployment is configured or verified.
+A host build can also specify a deployment-specific entry using `VITE_ACTIVITY_REMOTE_URL`. Cross-origin delivery would require compatible routing/base paths, correct JavaScript MIME and CORS settings, an explicit HTTPS `ACTIVITY_TRUSTED_ORIGIN` for the server CSP, and security review. No external CDN deployment is configured or verified.
 
 ## Compatibility and rollout checklist
 

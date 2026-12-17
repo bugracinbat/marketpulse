@@ -2,6 +2,14 @@
 
 Project milestones describe features implemented in the repository, not deployed production releases.
 
+## v0.5 milestone — Security and observability
+
+- Optional signed cookie sessions, server-enforced viewer/bidder/operator roles and sign-in/sign-out UI.
+- Origin validation, bounded request limits, session expiry, restrictive security headers.
+- Role-scoped bid idempotency and additive durable actor attribution.
+- Health probes, generated request IDs, structured audit logs, metrics, and opt-in OpenTelemetry trace export.
+- Threat assessment, security setup and operational runbook; expanded security and browser regression tests.
+
 ## v0.4 milestone — Federated activity and documentation
 
 - Separate Vite Module Federation host and activity builds.

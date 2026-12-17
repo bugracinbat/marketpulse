@@ -6,6 +6,7 @@ export function useMarket(paused: boolean, dataset: Dataset) {
   const client = useQueryClient();
   const query = useQuery({queryKey:['market',dataset], queryFn:async ({signal}) => {
     const response = await fetch('/api/snapshot?dataset='+dataset, {signal});
+    if(response.status===401)void client.invalidateQueries({queryKey:['session']});
     if (!response.ok) throw new Error('Marketplace unavailable');
     const value: unknown = await response.json();
     if (!isSnapshot(value)) throw new Error('Invalid marketplace response');

@@ -32,6 +32,15 @@ During development, rebuild the activity artifact with `npm run build:activity` 
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
+| `AUTH_MODE` | demo | Set required to enable local role authentication |
+| `AUTH_SESSION_SECRET` | unset | Unique 32+ byte session signing secret (required mode) |
+| `AUTH_VIEWER_KEY`, `AUTH_BIDDER_KEY`, `AUTH_OPERATOR_KEY` | unset | Distinct 24+ byte role keys (required mode) |
+| `AUTH_ORIGIN` | local API and Vite origins | Exact allowed POST origin; required mode rejects missing Origin |
+| `AUTH_COOKIE_SECURE` | inferred for HTTPS | Set 1 to require Secure cookie |
+| `AUTH_SESSION_TTL_SECONDS` | 900 | Session lifetime, 60–86400 seconds |
+| `ACTIVITY_TRUSTED_ORIGIN` | unset | Optional exact HTTPS CSP asset origin |
+| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | unset | Opt-in OTLP HTTP trace URL |
+| `LOG_LEVEL` | default logging | Set silent to suppress application structured logs (not infrastructure errors) |
 | `PORT` | 4174 | Node HTTP port (Vite development proxy expects 4174) |
 | `DATABASE_URL` | unset | Optional PostgreSQL connection URL; disables memory store |
 | `REDIS_URL` | unset | Optional Redis notification URL; requires database mode |
@@ -41,6 +50,10 @@ During development, rebuild the activity artifact with `npm run build:activity` 
 | `TEST_DATABASE_URL` | unset | Dedicated test database; enables PostgreSQL tests |
 | `TEST_REDIS_URL` | unset | Dedicated Redis test URL; enables pub/sub test |
 | `PLAYWRIGHT_CHROMIUM_EXECUTABLE` | unset | Optional installed Chromium executable override |
+
+## Protected demo and operational signals
+
+See [security setup](security.md#running-protected-mode) for generating disposable role keys, and [observability](observability.md) for health, metrics, trace export and troubleshooting.
 
 ## Database demo
 

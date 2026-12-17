@@ -34,7 +34,7 @@ A modular SPA and small Node HTTP service keep the initial system understandable
 
 ## 005 — Demo limits
 
-The API binds to loopback, supports optional PostgreSQL persistence, caps concurrent streams at 100, exposes a simulated bid mutation, and applies basic response headers. It intentionally has no authentication, payments, real data, or public deployment. No security or performance certification is implied.
+The API binds to loopback, supports optional PostgreSQL persistence, caps concurrent streams at 100, exposes a simulated bid mutation, and applies basic response headers. It initially had no authentication; optional protected mode is documented in ADR 010. There are no payments, real data or public deployment. No security or performance certification is implied.
 
 
 ## 006 — Virtualization with a paginated alternative
@@ -60,7 +60,7 @@ PostgreSQL is authoritative in persistent mode. A market-row lock serializes wri
 
 Redis is an acceleration layer, not a source of truth. Each gateway polls durable events after its cursor and additionally wakes on a Redis signal. Notifications may be lost or duplicated without invalidating committed data. SSE streams track client revisions and reconnect on gaps. The memory store preserves the no-infrastructure demo, with a bounded event log and 10,000 retained request IDs.
 
-Trade-offs: a per-dataset lock limits write throughput; the database event log needs a retention policy and migration strategy before production use. Redis channels are not authenticated by the application; network isolation and credentials are a deployment concern. Expired demo auctions are not automatically reopened. There is no authentication or authorization, so do not expose this API publicly.
+Trade-offs: a per-dataset lock limits write throughput; the database event log needs a retention policy and migration strategy before production use. Redis channels are not authenticated by the application; network isolation and credentials are a deployment concern. Expired demo auctions are not automatically reopened. Optional local role authentication was added later (ADR 010); do not expose this API publicly as-is.
 
 ## 009 — Runtime federation for the activity feature
 
@@ -71,3 +71,19 @@ Use the Vite Module Federation plugin to produce an independent activity artifac
 Alternatives: retain a modular monolith (less runtime overhead, no independent artifact); extract a package (build-time integration, still requires host rebuild); iframe (stronger isolation, more complex theming and coordination). Federation demonstrates compatible feature replacement at an existing remote URL with no host rebuild. This is an architecture experiment, not a claim that an independent team or production release pipeline exists.
 
 Trade-off: runtime dependency negotiation, extra chunks, version coordination and a larger bundle budget. The shell provides common styles and executes trusted remote code in the same page. See [microfrontend design](microfrontends.md) for rollout and fallback.
+
+## 010 — Opt-in protected demo mode
+
+Status: implemented.
+
+Preserve an unauthenticated loopback demo for reviewers. In required mode issue short-lived signed JWTs in HttpOnly SameSite Strict cookies using jose; enforce role capabilities for each protected API call, check exact Origin on mutations, and gate metrics to operators. The cookie avoids exposing session tokens in JavaScript or requiring custom EventSource headers. Role-scoped idempotency IDs and an additive actor column attribute committed events without changing public DTOs.
+
+Alternatives: external OIDC provider (more representative identity integration but requires provisioned accounts and infrastructure); opaque server sessions (central revocation but shared session storage); localStorage bearer tokens (exposes token to page script and complicates native SSE). Shared demo role keys are intentionally not individual identity. Stateless logout clears browser session and closes local SSE, not all copies of the JWT. See [security model](security.md).
+
+## 011 — Observable gateway with opt-in export
+
+Status: implemented.
+
+Generate request IDs, structured request and audit logs, normalized route labels, duration histograms, bid outcome counters and a stream gauge. Readiness checks durable storage and reports optional Redis degradation separately. Measure SSE handshake rather than long-lived response completion. Manual OpenTelemetry spans cover HTTP and bid operations, with export only when an explicit OTLP receiver is configured. This keeps the default demo local and cost-free while testing real trace propagation.
+
+Trade-off: metrics reset per process; no deployed collector, dashboards or alerts. Manual instrumentation doesn't claim automatic database or Redis spans. See [observability](observability.md).

@@ -2,17 +2,28 @@
 
 [Documentation home](../README.md#documentation)
 
-Base URL: `http://127.0.0.1:4174`. All routes are local demo endpoints. There is no authentication or public-service contract.
+Base URL: `http://127.0.0.1:4174`. All routes are local demo endpoints. Default demo mode requires no authentication. Protected mode requires a valid role session for data endpoints; see [security model](security.md). There is no public-service contract.
 
 ## Endpoints
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| GET | `/api/session` | Session mode, current role and expiry |
+| POST | `/api/login` | Verify role/key and set signed HttpOnly cookie |
+| POST | `/api/logout` | Clear cookie and close local session streams |
+| GET | `/health/live`, `/health/ready` | Process and store health |
+| GET | `/metrics` | Operator-only (protected mode) Prometheus metrics |
 | GET | `/api/snapshot?dataset=standard` | Full market snapshot |
 | GET | `/api/events?dataset=standard` | SSE snapshot + subsequent bid patches |
 | POST | `/api/bids?dataset=standard` | Submit a validated simulated bid |
 
-Dataset is optional; default `standard` contains 24 listings. `large` contains 1,200. Invalid dataset names return 400. Unknown API paths return 404 for GET; unsupported methods return 405. Error body formats vary between transport-level and mutation errors.
+Dataset is optional; default `standard` contains 24 listings. `large` contains 1,200. Invalid dataset names return 400. Unknown API paths return 404 for GET; unsupported methods return 405. All routed responses include a generated X-Request-Id header. Error body formats vary between transport-level and mutation errors.
+
+## Protected-mode requests
+
+Use the [local role key setup](security.md#running-protected-mode). POST requires an exact allowed Origin, including login and logout. A same-origin browser supplies it automatically. The session-status response is `{required, role, expiresAt}` (role and expiry are null when signed out; demo role has no expiry). Login takes `{role, key}`; a successful response sets a signed cookie. Logout clears the cookie. Reads require any authenticated role; bidding requires bidder or operator; /metrics requires operator. The API returns 401 when a session is missing/invalid and 403 for insufficient permission or untrusted Origin. Limits return 429 and Retry-After.
+
+For CLI requests in protected mode, use a cookie jar and explicitly send the configured Origin on POST. Never store real credentials in example commands or source control.
 
 ## Snapshot
 
@@ -60,15 +71,18 @@ Amount must exceed the current bid. Check the current snapshot first; the exampl
 | `requestId` | 8–100 ASCII letters, digits, underscores or hyphens |
 | Body | JSON; maximum 4,096 bytes |
 
-New bid: HTTP 201; exact replay: HTTP 200. The response is `{ "patch": BidPatch, "replayed": boolean }`. The committed patch contains the updated listing and one event.
+New bid: HTTP 201; exact replay: HTTP 200. The response is `{ "patch": BidPatch, "replayed": boolean }`. The committed patch contains the updated listing and one event. In protected mode the idempotency ID is scoped to the role and dataset; PostgreSQL stores the original role actor alongside the bid event.
 
 | Status | Meaning |
 | --- | --- |
 | 400 | Invalid payload, invalid JSON or dataset |
+| 401 | Missing/expired session in protected mode |
+| 403 | Insufficient role permission or invalid Origin |
 | 404 | Listing not found |
 | 409 | Auction closed, stale/low bid or conflicting request ID reuse |
 | 413 | Request body too large |
 | 415 | Unsupported content type |
+| 429 | Rate limit exceeded; check Retry-After |
 | 503 | Store unavailable; retry the same request ID if outcome is unknown |
 
 Bid errors return JSON like `{"error":"Bid must exceed the current price."}`. Invalid dataset and some transport errors use plain text. The browser form displays mutation errors and preserves a request ID across a same-amount retry.

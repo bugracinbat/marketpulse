@@ -24,3 +24,5 @@ CREATE TABLE IF NOT EXISTS bid_events (
   UNIQUE(dataset,revision),
   FOREIGN KEY(dataset,listing_id) REFERENCES listings(dataset,id)
 );
+
+ALTER TABLE bid_events ADD COLUMN IF NOT EXISTS actor text NOT NULL DEFAULT 'demo';
