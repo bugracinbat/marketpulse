@@ -70,3 +70,43 @@ test('user can submit a simulated bid',async({page})=>{
   await form.getByRole('button',{name:'Submit simulated bid'}).click();
   await expect(form.getByRole('status')).toContainText('Simulated bid accepted');
 });
+
+test('activity panel loads the separately built remote and uses the shared React runtime',async({page})=>{
+  await expect(page.locator('[data-module="federated-activity"]')).toBeVisible();
+  const remoteRequests=await page.evaluate(()=>performance.getEntriesByType('resource').map(entry=>entry.name));
+  expect(remoteRequests.some(url=>url.includes('/remotes/activity/remoteEntry.js'))).toBeTruthy();
+  await expect(page.locator('[data-module="federated-activity"] .event').first()).toBeVisible({timeout:8000});
+});
+test('a missing activity remote preserves the marketplace and local event feed',async({page})=>{
+  await page.route('**/remotes/activity/**',route=>route.abort());
+  await page.reload();
+  await expect(page.locator('[data-module="local-fallback"]')).toBeVisible({timeout:15000});
+  await expect(page.getByRole('table')).toBeVisible();
+  await page.getByRole('textbox',{name:'Search listings'}).fill('MP-1001');
+  await expect(page.getByRole('row')).toHaveCount(2);
+});
+
+test('remote owns its interactive state and renders host-provided events',async({page})=>{
+  await page.route('**/api/snapshot?dataset=standard',async route=>{
+    const response=await route.fetch();
+    const snapshot=await response.json();
+    snapshot.events=Array.from({length:12},(_,i)=>({id:Date.now()-i,listingId:'MP-1001',title:'Remote contract fixture '+i,amount:200-i,at:Date.now()-i*1000}));
+    await route.fulfill({response,json:snapshot});
+  });
+  await page.route('**/api/events?dataset=standard',route=>route.abort());
+  await page.reload();
+  const panel=page.locator('[data-module="federated-activity"]');
+  await expect(panel.locator('.event')).toHaveCount(8);
+  await panel.getByRole('button',{name:'Show all recent bids'}).click();
+  await expect(panel.locator('.event')).toHaveCount(12);
+  await panel.getByRole('button',{name:'Show fewer bids'}).click();
+  await expect(panel.locator('.event')).toHaveCount(8);
+});
+test('standalone remote preview runs without the host shell',async({page})=>{
+  await page.goto('/remotes/activity/');
+  const panel=page.locator('[data-module="federated-activity"]');
+  await expect(panel.locator('.event')).toHaveCount(8);
+  await panel.getByRole('button',{name:'Show all recent bids'}).click();
+  await expect(panel.locator('.event')).toHaveCount(12);
+  await expect(page.getByRole('heading',{name:'Market overview'})).toHaveCount(0);
+});

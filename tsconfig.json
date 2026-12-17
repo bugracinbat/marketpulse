@@ -18,7 +18,8 @@
       "vite/client"
     ],
     "noUnusedLocals": true,
-    "noUnusedParameters": true
+    "noUnusedParameters": true,
+    "resolveJsonModule": true
   },
   "include": [
     "src",
@@ -28,6 +29,8 @@
     "vite.config.ts",
     "playwright.config.ts",
     "e2e",
-    ".storybook"
+    ".storybook",
+    "remotes",
+    "federation.shared.ts"
   ]
 }

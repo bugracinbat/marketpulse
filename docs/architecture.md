@@ -61,3 +61,13 @@ PostgreSQL is authoritative in persistent mode. A market-row lock serializes wri
 Redis is an acceleration layer, not a source of truth. Each gateway polls durable events after its cursor and additionally wakes on a Redis signal. Notifications may be lost or duplicated without invalidating committed data. SSE streams track client revisions and reconnect on gaps. The memory store preserves the no-infrastructure demo, with a bounded event log and 10,000 retained request IDs.
 
 Trade-offs: a per-dataset lock limits write throughput; the database event log needs a retention policy and migration strategy before production use. Redis channels are not authenticated by the application; network isolation and credentials are a deployment concern. Expired demo auctions are not automatically reopened. There is no authentication or authorization, so do not expose this API publicly.
+
+## 009 — Runtime federation for the activity feature
+
+Status: implemented.
+
+Use the Vite Module Federation plugin to produce an independent activity artifact consumed by the host's lazy import. The event list and connection status arrive through a versioned props contract. The host owns the QueryClient and SSE lifecycle, and the remote owns presentation state only. Declare React and React DOM as shared singletons. An eight-second loading timeout, contract version check and feature-specific error boundary switch to a local activity feed if loading or rendering fails.
+
+Alternatives: retain a modular monolith (less runtime overhead, no independent artifact); extract a package (build-time integration, still requires host rebuild); iframe (stronger isolation, more complex theming and coordination). Federation demonstrates compatible feature replacement at an existing remote URL with no host rebuild. This is an architecture experiment, not a claim that an independent team or production release pipeline exists.
+
+Trade-off: runtime dependency negotiation, extra chunks, version coordination and a larger bundle budget. The shell provides common styles and executes trusted remote code in the same page. See [microfrontend design](microfrontends.md) for rollout and fallback.

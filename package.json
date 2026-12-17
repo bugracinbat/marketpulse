@@ -1,16 +1,16 @@
 {
   "name": "marketpulse",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "dev": "node scripts/dev.mjs",
+    "dev": "npm run build:activity && node scripts/dev.mjs",
     "dev:ui": "vite",
     "start": "node server/index.ts",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && npm run build:activity && npm run build:host",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
     "test:e2e": "playwright test",
@@ -18,7 +18,10 @@
     "dev:api": "node --watch server/index.ts",
     "storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build",
-    "check:budget": "node scripts/bundle-budget.mjs"
+    "check:budget": "node scripts/bundle-budget.mjs",
+    "build:host": "vite build",
+    "build:activity": "vite build --config remotes/activity/vite.config.ts",
+    "check:docs": "node scripts/check-docs.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.8",
@@ -32,6 +35,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
+    "@module-federation/vite": "1.26.1",
     "@playwright/test": "1.66.0",
     "@storybook/react-vite": "11.0.7",
     "@types/node": "26.6.12",
