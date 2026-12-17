@@ -57,3 +57,16 @@ test('standard dashboard and large paginated table pass axe checks',async({page}
   const large=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
   expect(large.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
 });
+
+test('user can submit a simulated bid',async({page})=>{
+  await page.goto('/');
+  await page.getByRole('textbox',{name:'Search listings'}).fill('MP-1001');
+  await page.getByRole('button',{name:'Bid on Studio monitor pair'}).click();
+  const form=page.getByRole('form',{name:'Simulated bid'});
+  await expect(form).toBeVisible();
+  const input=form.getByRole('spinbutton');
+  const initial=Number(await input.inputValue());
+  await input.fill(String(initial+100));
+  await form.getByRole('button',{name:'Submit simulated bid'}).click();
+  await expect(form.getByRole('status')).toContainText('Simulated bid accepted');
+});

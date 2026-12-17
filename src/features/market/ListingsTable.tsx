@@ -4,8 +4,8 @@ import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import type { Listing } from '../../../shared/market';
 import { ListingRow } from './ListingRow';
 const PAGE_SIZE=50;
-type Props={listings:Listing[];total:number;watched:ReadonlySet<string>;onToggle:(id:string)=>void;now:number;watchedOnly:boolean;onReset:()=>void};
-export function ListingsTable({listings,total,watched,onToggle,now,watchedOnly,onReset}:Props) {
+type Props={listings:Listing[];total:number;watched:ReadonlySet<string>;onToggle:(id:string)=>void;now:number;watchedOnly:boolean;onReset:()=>void;onBid?:(id:string)=>void};
+export function ListingsTable({listings,total,watched,onToggle,now,watchedOnly,onReset,onBid}:Props) {
   const [view,setView]=useState<'virtual'|'pages'>('virtual');
   const [page,setPage]=useState(0);
   const scrollRef=useRef<HTMLDivElement>(null);
@@ -26,7 +26,7 @@ export function ListingsTable({listings,total,watched,onToggle,now,watchedOnly,o
     <div className="table-scroll" ref={scrollRef} role="region" aria-label="Auction listings" tabIndex={0}>
       <table aria-label="Marketplace listings" aria-rowcount={listings.length+1}><thead><tr aria-rowindex={1}><th scope="col"><span className="sr-only">Watchlist</span></th><th scope="col">Listing</th><th scope="col">Category</th><th scope="col">Current bid</th><th scope="col">Bids</th><th scope="col">Closes in</th></tr></thead>
         <tbody>{virtual&&top>0&&<tr aria-hidden="true" className="spacer-row"><td colSpan={6} style={{height:top}}/></tr>}
-          {visible.map(({listing,index})=><ListingRow key={listing.id} listing={listing} watched={watched.has(listing.id)} onToggle={onToggle} now={now} index={index} measure={virtual?rowVirtualizer.measureElement:undefined}/>)}
+          {visible.map(({listing,index})=><ListingRow key={listing.id} listing={listing} watched={watched.has(listing.id)} onToggle={onToggle} onBid={onBid} now={now} index={index} measure={virtual?rowVirtualizer.measureElement:undefined}/>)}
           {virtual&&bottom>0&&<tr aria-hidden="true" className="spacer-row"><td colSpan={6} style={{height:bottom}}/></tr>}</tbody>
       </table>
       {!listings.length&&<div className="empty"><Search size={28}/><h3>No listings found</h3><p>{watchedOnly?'Watch a listing to see it here.':'Try adjusting your filters.'}</p><button className="outline" onClick={onReset}>View all listings</button></div>}

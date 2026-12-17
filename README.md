@@ -12,8 +12,10 @@
 
 - React and strict TypeScript with a responsive, keyboard-accessible dashboard.
 - TanStack Query for initial server state and cache reconciliation.
-- A Node.js HTTP API and genuine Server-Sent Events (SSE), sending a full snapshot on connect and versioned bid patches approximately every 2.4 seconds.
+- A Node.js HTTP API and genuine Server-Sent Events (SSE), sending a full snapshot on connect and versioned bid patches approximately every 2.4 seconds in default demo mode.
 - Automatic browser reconnection, stale-event rejection, pause/resume, validated messages and bounded activity history.
+- Simulated bid submission with validation and idempotent retries; PostgreSQL transactions serialize competing bids and persist history.
+- Optional Redis pub/sub wakes other API instances; durable database polling recovers missed notifications.
 - Search, category filters, stable sorting, and a device-local persistent watchlist.
 - Switch between 24 standard listings and a 1,200-listing stress demo. Virtual scrolling bounds rendered rows, with a 50-row paginated alternative for keyboard and assistive-technology navigation.
 - Storybook component catalog, automated axe accessibility checks, and a production gzip bundle budget.
@@ -37,6 +39,18 @@ npm start
 
 Open **http://127.0.0.1:4174**. No keys, account, database, or paid services are needed.
 
+## Persistent full-stack mode
+
+Docker Compose is optional and starts only local PostgreSQL 16 and Redis 7 services.
+
+```sh
+docker compose up -d --wait
+DATABASE_URL=postgresql://marketpulse:marketpulse_dev@127.0.0.1:5432/marketpulse \
+REDIS_URL=redis://127.0.0.1:6379 npm run dev
+```
+
+The API creates the schema and seeds each dataset once. Synthetic bids survive API restarts; the generator is disabled in persistent mode unless `SIMULATE_BIDS=1`. The UI's Bid action submits a whole-dollar amount and a request ID using `POST /api/bids?dataset=standard`. Successful replays return HTTP 200, new bids return 201, invalid/stale bids return 400/409. Redis is optional and accelerates change notifications; database catch-up runs every second even without Redis. Local demo credentials are not production secrets. To reset all synthetic data, stop the app and run `docker compose down -v` (deletes the local database volume).
+
 ## Architecture
 
 ```mermaid
@@ -44,9 +58,12 @@ flowchart LR
     A[React dashboard] --> Q[TanStack Query cache]
     A --> W[Local watchlist storage]
     Q -->|GET snapshot| API[Node HTTP API]
-    API --> M[In-memory auction model]
-    T[Simulated bid generator] --> M
-    M -->|Snapshot + bid patches via SSE| E[EventSource]
+    A -->|POST simulated bid| API
+    API --> M[Memory store or PostgreSQL]
+    T[Optional bid generator] --> API
+    M -->|Committed event log| API
+    API <-->|Optional wake-up| R[Redis pub/sub]
+    API -->|Snapshot + bid patches via SSE| E[EventSource]
     E --> Q
 ```
 
@@ -68,7 +85,7 @@ npm run test:e2e
 npm audit --audit-level high
 ```
 
-The GitHub Actions pipeline uses Ubuntu 24.04, Node 24, read-only repository permissions, deterministic npm installation, and independent security audit validation. Browser tests use Chromium and run against the built application.
+The GitHub Actions pipeline uses Ubuntu 24.04, Node 24, read-only repository permissions, deterministic npm installation, and independent security audit validation. Browser tests use Chromium and run against the built application. A separate persistence job uses PostgreSQL and Redis service containers to verify transaction concurrency, persistence across pools, idempotency, notification delivery, and cross-instance SSE. The default test command skips infrastructure-specific cases without test connection URLs.
 
 ## Component catalog
 
@@ -80,9 +97,9 @@ A deterministic 1,200-listing fixture measured 194,721 bytes for one complete JS
 
 ## Planned improvements
 
-- Persistent inventory and transaction history (PostgreSQL).
-- Redis event fan-out and replay if horizontal scaling becomes necessary.
+- Authentication, authorization, rate limits, deployment configuration and observability.
+- Auction lifecycle management and explicit retention policies for durable bid events.
 - Further manual assistive-technology testing, cross-browser coverage, and production-scale profiling.
 - Container hosting with health checks and observability.
 
-Microfrontends, database persistence, authentication, cloud deployment, and production-scale load testing are **not implemented** in this release. This is a local demo, not a production auction service.
+Microfrontends, authentication, cloud deployment, and production-scale load testing are **not implemented** in this release. This is a local demo, not a production auction service.
