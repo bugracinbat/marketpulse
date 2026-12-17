@@ -4,13 +4,13 @@
 
 [![CI](https://github.com/bugracinbat/marketpulse/actions/workflows/ci.yml/badge.svg)](https://github.com/bugracinbat/marketpulse/actions/workflows/ci.yml)
 
-React · TypeScript · Module Federation · Node.js · PostgreSQL · Redis · TanStack Query · Playwright
+React · TypeScript · Module Federation · Node.js · PostgreSQL · Redis · OpenTelemetry · TanStack Query · Playwright
 
 [Quick start](#quick-start) · [Architecture](#system-architecture) · [Documentation](#documentation) · [Verification](#verification) · [Project history](CHANGELOG.md)
 
 ![MarketPulse marketplace dashboard with virtualized inventory and live simulated bids](docs/federated-dashboard.jpg)
 
-*Current v0.4 dashboard capture: 1,200 synthetic listings, watched inventory and the live activity remote populated by real simulated bid mutations.*
+*v0.4 dashboard capture: 1,200 synthetic listings, watched inventory and the live activity remote populated by real simulated bid mutations.*
 
 ## What is MarketPulse?
 
@@ -25,6 +25,8 @@ The repository is a practical demonstration of architectural decisions and their
 | Bid submission | Validated whole-dollar amount, idempotent request ID and transactional updates |
 | Durable backend | PostgreSQL stores inventory, dataset revision and bid history; Redis accelerates gateway notifications |
 | Microfrontend | Activity remote independently built and loaded by the Vite host using Module Federation; shared React singletons and local failure fallback |
+| Protected demo | Opt-in signed cookie sessions, viewer/bidder/operator authorization, origin checks and request limits |
+| Observability | Request correlation, audit logs, role-attributed durable bid events, health probes, metrics and opt-in OTLP traces |
 | Quality | Strict TypeScript, unit/integration tests, Playwright, axe, Storybook, bundle budgets and dependency audit |
 
 ## Quick start
@@ -67,6 +69,10 @@ REDIS_URL=redis://127.0.0.1:6379 npm run dev
 
 The local PostgreSQL 16 and Redis 7 containers bind to loopback. Seed data persists across API restarts. The simulator is off by default when using PostgreSQL; manually submit bids or set `SIMULATE_BIDS=1`. The password is intentionally a local development placeholder, not a production secret. See the [development guide](docs/development.md) for configuration and recovery.
 
+### Optional protected mode
+
+The default remains a no-account local demo. To enable role-based sign-in, generate local session and role secrets using the [security setup guide](docs/security.md#running-protected-mode). The protected API verifies a signed HttpOnly session cookie and checks role permissions on the server. Health and metrics endpoints and optional OpenTelemetry export are documented in the [observability guide](docs/observability.md).
+
 ## System architecture
 
 ```mermaid
@@ -103,6 +109,8 @@ See [system design](docs/system-design.md) and [microfrontend design](docs/micro
 | [Microfrontends](docs/microfrontends.md) | Host/remote contracts, shared dependencies, separate build and release procedure, fallback |
 | [API reference](docs/api.md) | Routes, payloads, status codes, bid idempotency, SSE frames and examples |
 | [Development & operations](docs/development.md) | Local commands, environment variables, Docker, troubleshooting and reset |
+| [Security model](docs/security.md) | Role permissions, signed sessions, threat assessment, residual risks and local setup |
+| [Observability](docs/observability.md) | Health checks, metrics, traces, correlated audit logs and incident runbook |
 | [Testing & performance](docs/verification.md) | Test matrix, reproducible measurements, bundle budgets and known coverage gaps |
 | [Architecture decisions](docs/architecture.md) | Decision records and alternative approaches |
 | [Project history](CHANGELOG.md) | Feature milestones and documentation updates |
@@ -133,10 +141,11 @@ CI additionally uploads separately downloadable host and remote artifacts and ch
 - [x] Virtualized and paged inventory, versioned patches, quality gates
 - [x] PostgreSQL transactions, idempotency, Redis notification and cross-gateway recovery
 - [x] Separately built federated activity feature and fallback
-- [ ] Authentication, authorization, rate limiting, observability and health endpoints
+- [x] Optional demo authentication, role authorization, rate limits, observability and health endpoints
+- [ ] Production identity provider, distributed revocation/rate limits, telemetry deployment and security review
 - [ ] Deployment pipeline and production-grade migration/retention strategy
 - [ ] Multi-browser, manual accessibility and reproducible load testing
 
-This is a **local engineering demonstration**, not a production-ready auction platform. It has no authentication, authorization, payment processing, public deployment or verified production-scale load profile.
+This is a **local engineering demonstration**, not a production-ready auction platform. Protected mode is a shared-role local demonstration—not production identity management. Default mode is unauthenticated; neither mode is intended for public exposure. There is no payment processing, public deployment or verified production-scale load profile.
 
 **Repository:** [bugracinbat/marketpulse](https://github.com/bugracinbat/marketpulse)

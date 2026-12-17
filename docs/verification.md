@@ -14,6 +14,8 @@
 | Browser | Search, keyboard, watchlist, pause/reconnect, large table views, bid submission, remote load/failure and isolated preview | All browsers or assistive technologies |
 | Accessibility | axe WCAG 2/2.1 A/AA checks in tested dashboard/table states | WCAG conformance certification |
 | Build | Strict TypeScript, lint, Storybook, independent artifacts and budgets | Production runtime SLA |
+| Security | Required-mode HTTP and browser tests: roles, origins, tampered/expired tokens, rate limits, replay, logout and CSP-compatible remote | Production penetration test or certification |
+| Observability | Live health/metrics, redacted audit logs and actual OTLP HTTP trace export with parent-child correlation | Deployed collector, full distributed tracing or SLOs |
 | Dependency audit | npm high-severity gate | Complete application security |
 
 GitHub Actions uses Ubuntu and Node 24 with read-only repository permissions. The persistence job runs PostgreSQL 16 and Redis 7 as disposable service containers. The ordinary local test suite skips infrastructure tests when their dedicated test URLs are absent. See [CI workflow](../.github/workflows/ci.yml) and [test files](../tests).
@@ -43,7 +45,7 @@ Run `npm run build && npm run check:budget`. The script gzips every emitted Java
 | Host | 145 KiB | 15 KiB |
 | Activity remote (including isolated preview) | 110 KiB | 15 KiB |
 
-The initial federated build measured 138.18 KiB gzip JS for the host and 105.01 KiB for the activity artifact including its preview; CSS was 3.19 KiB per artifact. The previous non-federated host measured 96.09 KiB gzip JS (110 KiB budget). Federation introduces a runtime cost; this phase deliberately adjusts the host budget and adds a separate remote budget. Aggregate emitted artifact bytes are not the same as per-page transfer bytes: shared dependency negotiation, preview-only assets, lazy chunks and caches change the requested set. No faster initial navigation is claimed.
+The initial federated build measured 138.18 KiB gzip JS for the host and 105.01 KiB for the activity artifact including its preview; CSS was 3.19 KiB per artifact. The protected-session UI measured 139.28 KiB gzip host JS and 3.37 KiB CSS; the remote remained 105.01 KiB JS and 3.37 KiB CSS. The protected-session UI adds a small amount of host JavaScript and shared styles; the existing per-artifact budgets remain in force. The previous non-federated host measured 96.09 KiB gzip JS (110 KiB budget). Federation introduces a runtime cost; this phase deliberately adjusts the host budget and adds a separate remote budget. Aggregate emitted artifact bytes are not the same as per-page transfer bytes: shared dependency negotiation, preview-only assets, lazy chunks and caches change the requested set. No faster initial navigation is claimed.
 
 ## Reproduce checks
 

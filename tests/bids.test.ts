@@ -5,6 +5,7 @@ import { MemoryStore, BidError, parseBid } from '../server/store.ts';
 import { PostgresStore } from '../server/postgres.ts';
 import { applyBidPatch } from '../shared/market.ts';
 import { connectFanout } from '../server/fanout.ts';
+import { Pool } from 'pg';
 import { setTimeout as delay } from 'node:timers/promises';
 
 test('invalid bid payloads are rejected',()=>{
@@ -31,7 +32,7 @@ test('PostgreSQL commits one competing bid, persists history and replays on anot
     const before=await a.snapshot('standard');
     const listing=before.listings.find(x=>x.closesAt>Date.now())!;
     assert.ok(listing,'Integration database must contain active synthetic listings');
-    const input={listingId:listing.id,amount:listing.price+10,requestId:randomUUID()};
+    const input={listingId:listing.id,amount:listing.price+10,requestId:randomUUID(),actor:'bidder'};
     const other={...input,requestId:randomUUID()};
     const results=await Promise.allSettled([a.bid('standard',input),b.bid('standard',other)]);
     assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
@@ -42,6 +43,8 @@ test('PostgreSQL commits one competing bid, persists history and replays on anot
     assert.equal(replay.replayed,true);
     assert.deepEqual(await a.patchesAfter('standard',before.revision),[replay.patch]);
     assert.deepEqual(after,applyBidPatch(before,replay.patch));
+    const audit=new Pool({connectionString:process.env.TEST_DATABASE_URL});
+    try{const record=await audit.query('SELECT actor FROM bid_events WHERE dataset=$1 AND request_id=$2',['standard',winner.requestId]);assert.equal(record.rows[0].actor,'bidder');}finally{await audit.end();}
     await a.close();
     const restarted=new PostgresStore(process.env.TEST_DATABASE_URL!);
     try{await restarted.initialize();assert.deepEqual(await restarted.snapshot('standard'),after);}finally{await restarted.close();}

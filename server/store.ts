@@ -1,6 +1,6 @@
 import { applyBid, createBidPatch, createSnapshot, type BidPatch, type Dataset, type Snapshot } from '../shared/market.ts';
 export const datasets = ['standard','large'] as const;
-export type BidInput = {listingId:string;amount:number;requestId:string};
+export type BidInput = {listingId:string;amount:number;requestId:string;actor?:string};
 export type BidResult = {patch:BidPatch;replayed:boolean};
 export class BidError extends Error {
   readonly status:number;
@@ -27,6 +27,7 @@ export interface MarketStore {
   snapshot(dataset:Dataset):Promise<Snapshot>;
   bid(dataset:Dataset,input:BidInput):Promise<BidResult>;
   patchesAfter(dataset:Dataset,revision:number):Promise<BidPatch[]>;
+  health():Promise<void>;
   close():Promise<void>;
 }
 export class MemoryStore implements MarketStore {
@@ -50,5 +51,6 @@ export class MemoryStore implements MarketStore {
     return {patch,replayed:false};
   }
   async patchesAfter(dataset:Dataset,revision:number){return this.events[dataset].filter(x=>x.revision>revision);}
+  async health(){}
   async close(){}
 }

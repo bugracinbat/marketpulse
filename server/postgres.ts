@@ -5,7 +5,7 @@ import { BidError, calculateBid, datasets, type BidInput, type MarketStore } fro
 const columns='id,title,category,seller,price,bids,change,closes_at::float8 AS "closesAt"';
 export class PostgresStore implements MarketStore {
   private pool:Pool;
-  constructor(url:string){this.pool=new Pool({connectionString:url,connectionTimeoutMillis:5000,max:10});this.pool.on('error',error=>console.error('PostgreSQL pool:',error.message));}
+  constructor(url:string){this.pool=new Pool({connectionString:url,connectionTimeoutMillis:5000,statement_timeout:5000,query_timeout:6000,max:10});this.pool.on('error',error=>console.error(JSON.stringify({event:'postgres.pool_error',errorType:error.name})));}
   private async transaction<T>(fn:(client:PoolClient)=>Promise<T>,begin='BEGIN'):Promise<T>{
     const client=await this.pool.connect();
     try{await client.query(begin);const result=await fn(client);await client.query('COMMIT');return result;}
@@ -46,7 +46,7 @@ export class PostgresStore implements MarketStore {
       const {patch}=calculateBid({revision:market.rows[0].revision,listings:listing.rows,events:[]},input);
       await client.query('UPDATE listings SET price=$3,bids=$4,change=$5 WHERE dataset=$1 AND id=$2',[dataset,input.listingId,patch.listing.price,patch.listing.bids,patch.listing.change]);
       await client.query('UPDATE markets SET revision=$2 WHERE dataset=$1',[dataset,patch.revision]);
-      await client.query('INSERT INTO bid_events(dataset,request_id,listing_id,revision,patch) VALUES($1,$2,$3,$4,$5)',[dataset,input.requestId,input.listingId,patch.revision,JSON.stringify(patch)]);
+      await client.query('INSERT INTO bid_events(dataset,request_id,listing_id,revision,patch,actor) VALUES($1,$2,$3,$4,$5,$6)',[dataset,input.requestId,input.listingId,patch.revision,JSON.stringify(patch),input.actor??"demo"]);
       return {patch,replayed:false};
     });
   }
@@ -54,5 +54,6 @@ export class PostgresStore implements MarketStore {
     const result=await this.pool.query<{patch:BidPatch}>('SELECT patch FROM bid_events WHERE dataset=$1 AND revision>$2 ORDER BY revision LIMIT 200',[dataset,revision]);
     return result.rows.map(x=>x.patch);
   }
+  async health(){await this.pool.query('SELECT 1');}
   async close(){await this.pool.end();}
 }

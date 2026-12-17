@@ -10,7 +10,7 @@
 - Isolate a feature with a genuine independently built remote while preserving the host when that feature fails.
 - Keep a no-infrastructure path for reviewers.
 
-This is not a live auction exchange. There are no accounts, payments, externally exposed endpoints, real customer data, availability commitments or production traffic claims.
+This is not a live auction exchange. There are no individual accounts, payments, externally exposed endpoints, real customer data, availability commitments or production traffic claims.
 
 ## Ownership boundaries
 
@@ -19,7 +19,7 @@ This is not a live auction exchange. There are no accounts, payments, externally
 | Host shell (`src/`) | Layout, selected dataset, filters, watchlist, bid UI, QueryClient, SSE lifecycle | Database consistency, remote presentation state |
 | Activity remote (`remotes/activity/`) | Recent bid presentation and expand/collapse | Fetching market data, direct API state mutation |
 | Shared pure model (`shared/`) | DTOs, model invariants, selectors, patch application, props contract | Browser/network/database I/O |
-| HTTP gateway (`server/index.ts`) | Validation boundary, snapshot/SSE transport, polling, simulation schedule | Durable consistency |
+| HTTP gateway (`server/index.ts`) | Authentication, role permissions, rate limits, telemetry, validation boundary, snapshot/SSE transport, polling, simulation schedule | Durable consistency |
 | Store interface (`server/store.ts`) | Contract for snapshot, bid and event catch-up; memory implementation | UI state |
 | PostgreSQL (`server/postgres.ts`) | Persistent market state and transaction log | Notification delivery |
 | Redis (`server/fanout.ts`) | Optional inter-gateway wake-up messages | Durable storage or exactly-once delivery |
@@ -77,6 +77,7 @@ erDiagram
       text listing_id FK
       bigint revision
       jsonb patch
+      text actor
     }
 ```
 
@@ -128,4 +129,4 @@ The database transaction is not coupled to a successful Redis publish. Delivery 
 
 ## Security and operational boundaries
 
-The service defaults to loopback and uses synthetic data. It is unauthenticated and must not be publicly exposed. Local Compose credentials are demonstration values. The remote executes trusted JavaScript in the host origin, not a sandbox. Future production work requires an allowlisted asset origin, secure transport, authorization, rate limits, security headers, observability, retention and deployment policy.
+The service defaults to loopback and uses synthetic data. Optional protected mode uses signed role sessions, exact Origin validation, bounded limits and security headers. Default demo mode is unauthenticated. Neither mode must be publicly exposed as-is. Local Compose credentials are demonstration values. The remote executes trusted JavaScript in the host origin, not a sandbox; an external HTTPS origin must be explicitly allowed. Production requires individual identity, revocation, edge limits, TLS, security review, retention and deployment policy. See [security model](security.md) and [observability](observability.md).

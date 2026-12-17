@@ -1,6 +1,8 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useState, useRef } from 'react';
 import { currency, type Dataset, type Listing } from '../../../shared/market';
 export function BidForm({listing,dataset,onClose,onAccepted}:{listing:Listing;dataset:Dataset;onClose:()=>void;onAccepted:()=>void}){
+  const client=useQueryClient();
   const [amount,setAmount]=useState(String(listing.price+5));
   const [status,setStatus]=useState('');
   const [pending,setPending]=useState(false);
@@ -12,6 +14,7 @@ export function BidForm({listing,dataset,onClose,onAccepted}:{listing:Listing;da
     setPending(true);setStatus('');
     try{
       const response=await fetch('/api/bids?dataset='+dataset,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({listingId:listing.id,amount:value,requestId:request.current.id})});
+      if(response.status===401)void client.invalidateQueries({queryKey:['session']});
       const body=await response.json();
       if(!response.ok){setStatus(body.error??'Unable to place bid.');return;}
       setStatus('Simulated bid accepted: '+currency.format(value)+'.');

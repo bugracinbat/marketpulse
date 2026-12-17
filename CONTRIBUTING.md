@@ -18,7 +18,8 @@ This portfolio repository uses synthetic fixtures only. Keep changes understanda
 - Is failure isolated? Does the host remain usable if the activity feature is unavailable?
 - Are keyboard focus, accessible names, loading/error feedback and paginated navigation preserved?
 - Are new dependencies justified? Are bundle-size and runtime costs measured rather than assumed?
-- Does the change preserve the no-infrastructure demo?
+- Does the change preserve the no-infrastructure demo and protected-mode permissions?
+- Are logs, trace attributes and metric labels bounded and free of credentials?
 - Are documentation examples aligned with actual commands and outcomes?
 
 For technical detail, consult [system design](docs/system-design.md), [microfrontend contracts](docs/microfrontends.md), and [verification](docs/verification.md).

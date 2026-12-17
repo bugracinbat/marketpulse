@@ -15,3 +15,16 @@
 .bid-form .bid-status{flex-basis:100%}
 .bid-button{margin-left:8px;font-size:11px}
 .activity-controls{padding:8px 16px 16px}
+
+.auth-page{min-height:100vh;display:grid;place-items:center;padding:24px}
+.auth-panel{width:min(100%,420px);padding:28px}
+.auth-panel .brand{color:#17283b;margin:0 0 24px;gap:12px}
+.auth-panel h1{font-size:24px;margin:0 0 8px}
+.auth-panel p{color:#536579;font-size:14px}
+.auth-panel form{display:grid;gap:16px;margin:24px 0}
+.auth-panel label{display:grid;gap:6px;font-weight:600;font-size:13px}
+.auth-panel select,.auth-panel input{padding:10px 12px;border:1px solid #8796a7;border-radius:6px;background:#fff;color:#17283b;font:inherit;width:100%}
+.auth-panel small{color:#536579}
+.session-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.session-role{text-transform:capitalize;font-size:12px;font-weight:600}
+.auth-panel .brand span{color:#087f73}.auth-panel .brand small{color:#536579}
