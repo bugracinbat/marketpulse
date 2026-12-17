@@ -4,9 +4,9 @@
 
 Status: implemented.
 
-The application is currently read-only from the server's perspective. User watchlist actions are local. Server-to-client updates are one-directional, so an EventSource connection is sufficient. Browsers handle reconnect attempts and the server sends a fresh snapshot immediately on connect.
+User watchlist actions are local. Bid submissions use ordinary HTTP POST requests. Server-to-client updates are one-directional, so an EventSource connection is sufficient. Browsers handle reconnect attempts and the server sends a fresh snapshot immediately on connect.
 
-Trade-off: SSE is not intended for bid submission. If authenticated, bidirectional workflows are added, use ordinary validated HTTP mutations and reassess WebSocket only when the transport requirements justify it.
+Trade-off: SSE is not intended for bid submission. The bid endpoint uses ordinary validated HTTP mutations; reassess WebSocket only when transport requirements justify it.
 
 ## 002 — Versioned snapshots and bid patches
 
@@ -16,7 +16,7 @@ On connection, the server sends a complete snapshot. Subsequent bid events carry
 
 A deterministic 1,200-listing test measured 194,721 bytes for the full JSON snapshot vs 307 bytes for one patch, before transport framing/compression. This is a fixture-level payload comparison, not production throughput or latency.
 
-Trade-off: a gap requires retransmitting the snapshot; a replay buffer and durable revision or explicit server epoch would be needed for multi-process deployments and high-volume streams.
+Trade-off: a gap requires retransmitting the snapshot; the database event log provides ordered server-side catch-up. Browsers still reconnect with a full snapshot rather than requesting historical patches.
 
 ## 003 — Separate server state from local UI state
 
@@ -30,11 +30,11 @@ Trade-off: a watchlist is device-local, not an account-synced preference.
 
 Status: implemented.
 
-A modular SPA and small Node HTTP service keep the initial system understandable. No fake microfrontend boundaries, external databases, or cloud dependencies are added just for keywords. A separately deployable feature becomes a compelling candidate for Module Federation only when independent ownership or release cadence supports it.
+A modular SPA and small Node HTTP service keep the initial system understandable. The default mode has no external dependencies; optional persistence supports a concrete transaction and durability requirement. A separately deployable feature becomes a compelling candidate for Module Federation only when independent ownership or release cadence supports it.
 
 ## 005 — Demo limits
 
-The API binds to loopback, uses an in-memory simulation, caps concurrent streams at 100, rejects non-GET requests, and applies basic response headers. It intentionally has no authentication, user bids, payments, real data, or external integrations. No security or performance certification is implied.
+The API binds to loopback, supports optional PostgreSQL persistence, caps concurrent streams at 100, exposes a simulated bid mutation, and applies basic response headers. It intentionally has no authentication, payments, real data, or public deployment. No security or performance certification is implied.
 
 
 ## 006 — Virtualization with a paginated alternative
@@ -50,3 +50,14 @@ Trade-off: live sorting can move a record while browsing, and virtualization doe
 Status: implemented.
 
 Metric, connection status and listing table are reusable typed components with eight Storybook stories. The static catalog is built in CI along with axe WCAG 2/2.1 A/AA checks and production bundle budgets. Automated axe results cover only the tested states and cannot certify overall WCAG conformance; manual and additional browser testing remain necessary.
+
+
+## 008 — Durable transaction and notification
+
+Status: implemented.
+
+PostgreSQL is authoritative in persistent mode. A market-row lock serializes writers within each dataset. Validate amount and auction expiry inside the transaction, persist the updated listing and revision with the bid event, then commit. The request ID is unique per dataset and a retry with the same payload returns the original event; conflicting reuse is rejected. A repeatable-read snapshot prevents inconsistent listing and revision reads. Seed initialization is protected by a transaction advisory lock.
+
+Redis is an acceleration layer, not a source of truth. Each gateway polls durable events after its cursor and additionally wakes on a Redis signal. Notifications may be lost or duplicated without invalidating committed data. SSE streams track client revisions and reconnect on gaps. The memory store preserves the no-infrastructure demo, with a bounded event log and 10,000 retained request IDs.
+
+Trade-offs: a per-dataset lock limits write throughput; the database event log needs a retention policy and migration strategy before production use. Redis channels are not authenticated by the application; network isolation and credentials are a deployment concern. Expired demo auctions are not automatically reopened. There is no authentication or authorization, so do not expose this API publicly.

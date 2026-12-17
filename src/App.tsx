@@ -4,6 +4,7 @@ import { categories, currency, selectListings, type Filters, type Dataset } from
 import { useMarket } from './useMarket';
 import { Metric } from './components/Metric';
 import { ConnectionStatus } from './components/ConnectionStatus';
+import { BidForm } from './features/market/BidForm';
 import { ListingsTable } from './features/market/ListingsTable';
 
 const initialFilters: Filters = {search:'', category:'All categories', watchedOnly:false, sort:'activity'};
@@ -17,6 +18,7 @@ export function App() {
   const [watched,setWatched] = useState(loadWatchlist);
   const [paused,setPaused] = useState(false);
   const [dataset,setDataset] = useState<Dataset>('standard');
+  const [bidId,setBidId]=useState<string>();
   const [now,setNow] = useState(Date.now);
   const searchRef = useRef<HTMLInputElement>(null);
   const {data,isPending,isError,refetch,connection} = useMarket(paused,dataset);
@@ -27,6 +29,7 @@ export function App() {
     if(e.key==='/' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); searchRef.current?.focus(); }
   }; window.addEventListener('keydown',keydown); return () => window.removeEventListener('keydown',keydown); },[]);
   const listings=useMemo(()=>selectListings(data?.listings??[],filters,watched),[data,filters,watched]);
+  const bidListing=data?.listings.find(x=>x.id===bidId);
   const active=data?.listings.filter(x=>x.closesAt>now)??[];
   const total=active.reduce((sum,x)=>sum+x.price,0);
   const bidCount=data?.listings.reduce((sum,x)=>sum+x.bids,0)??0;
@@ -38,10 +41,10 @@ export function App() {
     <a href="#main-content" className="skip-link">Skip to main content</a>
     <aside className="sidebar"><div className="brand"><div className="logo"><Activity size={25}/></div><div>market<span>pulse</span><small>OPERATIONS CONSOLE</small></div></div>
       <nav aria-label="Workspace"><div className="nav-label">WORKSPACE</div><button className={!filters.watchedOnly?'nav active':'nav'} aria-pressed={!filters.watchedOnly} onClick={()=>{setFilters(initialFilters);}}><Layers size={18}/> Marketplace</button><button className={filters.watchedOnly?'nav active':'nav'} aria-pressed={filters.watchedOnly} onClick={()=>setFilters({...initialFilters,watchedOnly:true})}><Star size={18}/> Watchlist <span className="nav-count">{watched.size}</span></button><a className="nav" href="#activity"><Activity size={18}/> Live activity</a></nav>
-      <div className="sidebar-bottom"><div className="environment"><span className="environment-icon"><Database size={17}/></span><div>Demo environment<small>Synthetic marketplace data</small></div></div><div className="version">MarketPulse v0.2</div></div>
+      <div className="sidebar-bottom"><div className="environment"><span className="environment-icon"><Database size={17}/></span><div>Demo environment<small>Synthetic marketplace data</small></div></div><div className="version">MarketPulse v0.3</div></div>
     </aside>
     <main id="main-content"><header className="topbar"><span>Workspace <span className="slash">/</span> Marketplace overview</span><ConnectionStatus connection={connection} paused={paused} onToggle={()=>setPaused(p=>!p)}/></header>
-      <div className="content"><div className="heading"><div><p className="eyebrow">MARKETPLACE INTELLIGENCE</p><h1>Market overview</h1><p className="subtitle">Monitor auctions, track activity, and follow listings in real time.</p></div><div className="dataset-control"><span className="demo"><CircleDot size={13}/> Simulated market</span><label>Dataset <select aria-label="Dataset" value={dataset} onChange={e=>{setDataset(e.target.value==='large'?'large':'standard');setFilters(initialFilters);}}><option value="standard">Standard · 24</option><option value="large">Stress demo · 1,200</option></select></label></div></div>
+      <div className="content"><div className="heading"><div><p className="eyebrow">MARKETPLACE INTELLIGENCE</p><h1>Market overview</h1><p className="subtitle">Monitor auctions, track activity, and follow listings in real time.</p></div><div className="dataset-control"><span className="demo"><CircleDot size={13}/> Simulated market</span><label>Dataset <select aria-label="Dataset" value={dataset} onChange={e=>{setBidId(undefined);setDataset(e.target.value==='large'?'large':'standard');setFilters(initialFilters);}}><option value="standard">Standard · 24</option><option value="large">Stress demo · 1,200</option></select></label></div></div>
       {isPending&&!data&&<div className="message" role="status">Connecting to the marketplace…</div>}
       {isError&&!data&&<div className="message" role="alert">Unable to load the marketplace. <button onClick={()=>void refetch()}>Try again</button></div>}
       {data&&<>
@@ -53,7 +56,8 @@ export function App() {
         </section>
         <div className="dashboard-grid"><section className="panel table-panel" aria-labelledby="listing-heading"><div className="panel-header"><div><h2 id="listing-heading">{filters.watchedOnly?'Your watchlist':'Active marketplace'}</h2><p>Browse and monitor live auction listings</p></div><span className="count">{listings.length} listings</span></div>
         <div className="filters"><label className="search"><Search size={17}/><input ref={searchRef} aria-label="Search listings" placeholder="Search listings…" value={filters.search} onChange={e=>changeFilter('search',e.target.value)} onKeyDown={e=>{if(e.key==='Escape'){changeFilter('search',''); e.currentTarget.blur();}}}/>{filters.search?<button aria-label="Clear search" onClick={()=>changeFilter('search','')}><X size={16}/></button>:<kbd>/</kbd>}</label><label className="select"><span className="sr-only">Filter by category</span><select value={filters.category} onChange={e=>changeFilter('category',e.target.value)}>{['All categories',...categories].map(c=><option key={c}>{c}</option>)}</select></label><label className="select sort"><ArrowDownUp size={15}/><span className="sr-only">Sort listings</span><select value={filters.sort} onChange={e=>changeFilter('sort',e.target.value as Filters['sort'])}><option value="activity">Most bids</option><option value="price">Highest price</option><option value="closing">Closing soon</option></select></label></div>
-        <ListingsTable key={JSON.stringify([dataset,filters])} listings={listings} total={data.listings.length} watched={watched} onToggle={toggle} now={now} watchedOnly={filters.watchedOnly} onReset={()=>setFilters(initialFilters)}/></section>
+        {bidListing&&<BidForm key={dataset+bidListing.id} listing={bidListing} dataset={dataset} onClose={()=>setBidId(undefined)} onAccepted={()=>{void refetch();}}/>}
+        <ListingsTable onBid={setBidId} key={JSON.stringify([dataset,filters])} listings={listings} total={data.listings.length} watched={watched} onToggle={toggle} now={now} watchedOnly={filters.watchedOnly} onReset={()=>setFilters(initialFilters)}/></section>
         <div className="right-column"><section className="panel category-panel"><div className="panel-header"><div><h2>Bid activity</h2><p>By category</p></div><BarChart3 size={19}/></div><div className="bars">{counts.map(c=><div key={c.category}><div className="bar-label"><span>{c.category}</span><strong>{c.count}</strong></div><div className="bar-track"><div className="bar-fill" style={{width:(c.count/maxCount*100)+'%'}}/></div></div>)}</div></section>
         <section className="panel activity-panel" id="activity"><div className="panel-header"><div><h2>Live activity</h2><p>Latest simulated bids</p></div><span className={'activity-indicator '+connection}><span className="status-dot"/> {paused?'Paused':'Stream'}</span></div><div className="events">{data.events.length===0?<p className="event-empty">Waiting for the next bid…</p>:data.events.slice(0,8).map(event=><article className="event" key={event.id}><span className="event-icon"><ArrowUpRight size={16}/></span><div><strong>{event.title}</strong><small>Bid updated · {new Date(event.at).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</small></div><span className="event-amount">{currency.format(event.amount)}</span></article>)}</div></section></div></div>
       </>}
