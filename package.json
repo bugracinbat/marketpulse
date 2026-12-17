@@ -21,7 +21,8 @@
     "check:budget": "node scripts/bundle-budget.mjs",
     "build:host": "vite build",
     "build:activity": "vite build --config remotes/activity/vite.config.ts",
-    "check:docs": "node scripts/check-docs.mjs"
+    "check:docs": "node scripts/check-docs.mjs",
+    "benchmark": "node scripts/benchmark.ts"
   },
   "dependencies": {
     "@opentelemetry/api": "1.9.1",

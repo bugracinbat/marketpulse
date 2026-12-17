@@ -15,3 +15,5 @@ remotes/activity/.__mf__temp/
 *.tfvars
 !*.tfvars.example
 crash.log
+
+benchmark-results/

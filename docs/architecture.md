@@ -97,3 +97,11 @@ Version and bound saved workspace preferences separately from server data. Rende
 Display speculative bid intent separately from confirmed prices. Only a validated HTTP response or ordered SSE patch can update the authoritative cache. If a request is rejected, remove pending state rather than restoring an old cache snapshot that could overwrite newer SSE updates. See [frontend workspace](frontend-workspace.md).
 
 Trade-off: device-local views are not account synced; only two secondary columns are configurable. A pending bid is immediately visible but is not treated as a confirmed financial event.
+
+## 013 — Bounded benchmark and disposable fault injection
+
+Status: implemented.
+
+Measure the real API over loopback with fixed concurrency, explicit sample counts and separate expected business conflicts. Preserve security limits and use correctness gates rather than arbitrary CI latency thresholds. Run fault scenarios only against the dedicated CI services; inspect readiness, liveness, persistence and cross-gateway polling. Store repeatable JSON and Markdown results with environment metadata. See [reliability methodology](reliability.md).
+
+Trade-off: closed-loop samples and variable runner hardware cannot establish sustained capacity or real-world service objectives. Browser laboratory metrics and screenshots are evidence, not field Core Web Vitals or automated visual diff certification.
